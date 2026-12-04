@@ -1,5 +1,8 @@
 # QuestBoard
 
+> **Live Interactive Demo (GitHub Pages):** https://asherdeguzman.github.io/QuestsBoard/  
+> *(Client-side `localStorage` demo with tasks, Kanban board, idempotent XP ledger, quests, achievements, leaderboard, Pip companion, ERD, and screenshots — see Installation below to run the full Laravel 13 + MySQL/MariaDB backend.)*
+
 A gamified productivity and task-management web application built with **Laravel 13**, **MySQL/MariaDB**, **Blade**, **Tailwind CSS v4**, **Alpine.js**, and **Chart.js**.
 
 QuestBoard pairs dependable task and project management with an audited, transaction-safe XP ledger, deterministic leveling, timezone-aware streaks, daily/weekly quests, achievements, leaderboards with privacy opt-out, and an administrator console with audit logging.
