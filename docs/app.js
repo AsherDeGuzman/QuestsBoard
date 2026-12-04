@@ -9,6 +9,8 @@
  */
 (function () {
     const STORAGE_KEY = 'questboard.pages.demo.v2';
+    const ASSET_BASE = window.QB_ASSET_BASE || './';
+    function resolveAsset(p) { if (!p || p.startsWith('data:') || p.startsWith('http') || p.startsWith(ASSET_BASE)) return p; return ASSET_BASE + p.replace(/^\.\//, ''); }
 
     const SUGGESTED_PRIORITY_XP = {
         low: 10,
@@ -47,18 +49,18 @@
             label: 'Student',
             badge: 'Academic Track',
             tagline: 'Courses, exams, labs, and capstone milestones',
-            image: './assets/images/onboarding/path-student.jpg',
+            image: resolveAsset('./assets/images/onboarding/path-student.jpg'),
             titleLabel: 'What course or program are you taking?',
             titlePlaceholder: 'e.g., BS Computer Science, BS Nursing, BA Design',
             stageLabel: 'Academic Stage',
             stages: ['Year 1 / Foundation', 'Year 2 / Core', 'Year 3 / Specialization', 'Senior / Capstone', 'Graduate / Research'],
             fields: [
-                { key: 'computer_science', label: 'CS & IT', subtitle: 'Coding labs, algorithms, software projects', image: './assets/images/onboarding/track-tech.svg', catId: 'cat_code', defaultTitle: 'BS Computer Science' },
-                { key: 'engineering', label: 'Engineering & Arch', subtitle: 'Problem sets, CAD/designs, lab reports', image: './assets/images/onboarding/track-engineering.svg', catId: 'cat_study', defaultTitle: 'BS Civil Engineering' },
-                { key: 'business', label: 'Business & Finance', subtitle: 'Case studies, presentations, analytics', image: './assets/images/onboarding/track-business.svg', catId: 'cat_study', defaultTitle: 'BS Business Administration' },
-                { key: 'healthcare', label: 'Medicine & Sciences', subtitle: 'Clinical prep, flashcards, research labs', image: './assets/images/onboarding/track-science.svg', catId: 'cat_study', defaultTitle: 'BS Nursing & Sciences' },
-                { key: 'arts_design', label: 'Arts & Humanities', subtitle: 'Essays, critiques, studio portfolios', image: './assets/images/onboarding/track-creative.svg', catId: 'cat_study', defaultTitle: 'BA Multimedia Arts' },
-                { key: 'general_study', label: 'Other Course', subtitle: 'Custom major, high school, or self-study', image: './assets/images/onboarding/track-general.svg', catId: 'cat_study', defaultTitle: 'General Studies' },
+                { key: 'computer_science', label: 'CS & IT', subtitle: 'Coding labs, algorithms, software projects', image: resolveAsset('./assets/images/onboarding/track-tech.svg'), catId: 'cat_code', defaultTitle: 'BS Computer Science' },
+                { key: 'engineering', label: 'Engineering & Arch', subtitle: 'Problem sets, CAD/designs, lab reports', image: resolveAsset('./assets/images/onboarding/track-engineering.svg'), catId: 'cat_study', defaultTitle: 'BS Civil Engineering' },
+                { key: 'business', label: 'Business & Finance', subtitle: 'Case studies, presentations, analytics', image: resolveAsset('./assets/images/onboarding/track-business.svg'), catId: 'cat_study', defaultTitle: 'BS Business Administration' },
+                { key: 'healthcare', label: 'Medicine & Sciences', subtitle: 'Clinical prep, flashcards, research labs', image: resolveAsset('./assets/images/onboarding/track-science.svg'), catId: 'cat_study', defaultTitle: 'BS Nursing & Sciences' },
+                { key: 'arts_design', label: 'Arts & Humanities', subtitle: 'Essays, critiques, studio portfolios', image: resolveAsset('./assets/images/onboarding/track-creative.svg'), catId: 'cat_study', defaultTitle: 'BA Multimedia Arts' },
+                { key: 'general_study', label: 'Other Course', subtitle: 'Custom major, high school, or self-study', image: resolveAsset('./assets/images/onboarding/track-general.svg'), catId: 'cat_study', defaultTitle: 'General Studies' },
             ],
             goals: [
                 { key: 'exams', label: 'Ace Upcoming Exams', task: (t) => `Create condensed review sheet & practice quiz for ${t}` },
@@ -72,18 +74,18 @@
             label: 'Professional',
             badge: 'Career Track',
             tagline: 'Sprints, deliverables, client work, and career growth',
-            image: './assets/images/onboarding/path-professional.jpg',
+            image: resolveAsset('./assets/images/onboarding/path-professional.jpg'),
             titleLabel: 'What role or work do you do?',
             titlePlaceholder: 'e.g., Full-Stack Developer, Product Designer, Project Manager',
             stageLabel: 'Work Style',
             stages: ['Individual Contributor', 'Team Lead / Senior', 'Freelance / Consultant', 'Founder / Manager'],
             fields: [
-                { key: 'software_tech', label: 'Software & Tech', subtitle: 'Engineering sprints, code reviews, shipping', image: './assets/images/onboarding/track-tech.svg', catId: 'cat_code', defaultTitle: 'Full-Stack Developer' },
-                { key: 'design_creative', label: 'Design & Creative', subtitle: 'UX flows, brand assets, design reviews', image: './assets/images/onboarding/track-creative.svg', catId: 'cat_work', defaultTitle: 'Product Designer' },
-                { key: 'business_ops', label: 'Operations & PM', subtitle: 'Roadmaps, standups, cross-team delivery', image: './assets/images/onboarding/track-business.svg', catId: 'cat_work', defaultTitle: 'Project Manager' },
-                { key: 'finance_law', label: 'Finance & Advisory', subtitle: 'Audits, filings, client deliverables', image: './assets/images/onboarding/track-engineering.svg', catId: 'cat_work', defaultTitle: 'Financial Analyst' },
-                { key: 'science_health', label: 'Healthcare & R&D', subtitle: 'Protocols, reports, compliance', image: './assets/images/onboarding/track-science.svg', catId: 'cat_work', defaultTitle: 'Clinical Researcher' },
-                { key: 'marketing_growth', label: 'Marketing & Sales', subtitle: 'Campaigns, outreach, pipeline metrics', image: './assets/images/onboarding/track-general.svg', catId: 'cat_work', defaultTitle: 'Growth Marketer' },
+                { key: 'software_tech', label: 'Software & Tech', subtitle: 'Engineering sprints, code reviews, shipping', image: resolveAsset('./assets/images/onboarding/track-tech.svg'), catId: 'cat_code', defaultTitle: 'Full-Stack Developer' },
+                { key: 'design_creative', label: 'Design & Creative', subtitle: 'UX flows, brand assets, design reviews', image: resolveAsset('./assets/images/onboarding/track-creative.svg'), catId: 'cat_work', defaultTitle: 'Product Designer' },
+                { key: 'business_ops', label: 'Operations & PM', subtitle: 'Roadmaps, standups, cross-team delivery', image: resolveAsset('./assets/images/onboarding/track-business.svg'), catId: 'cat_work', defaultTitle: 'Project Manager' },
+                { key: 'finance_law', label: 'Finance & Advisory', subtitle: 'Audits, filings, client deliverables', image: resolveAsset('./assets/images/onboarding/track-engineering.svg'), catId: 'cat_work', defaultTitle: 'Financial Analyst' },
+                { key: 'science_health', label: 'Healthcare & R&D', subtitle: 'Protocols, reports, compliance', image: resolveAsset('./assets/images/onboarding/track-science.svg'), catId: 'cat_work', defaultTitle: 'Clinical Researcher' },
+                { key: 'marketing_growth', label: 'Marketing & Sales', subtitle: 'Campaigns, outreach, pipeline metrics', image: resolveAsset('./assets/images/onboarding/track-general.svg'), catId: 'cat_work', defaultTitle: 'Growth Marketer' },
             ],
             goals: [
                 { key: 'sprint', label: 'Ship Core Sprint Work', task: (t) => `Complete top priority weekly deliverable as ${t}` },
@@ -97,16 +99,16 @@
             label: 'Personal Explorer',
             badge: 'Lifestyle Track',
             tagline: 'Side projects, daily habits, and personal goals',
-            image: './assets/images/onboarding/path-explorer.jpg',
+            image: resolveAsset('./assets/images/onboarding/path-explorer.jpg'),
             titleLabel: 'What is your main personal goal or focus?',
             titlePlaceholder: 'e.g., Launch an indie app, Learn Japanese, Fitness & Reading',
             stageLabel: 'Pace',
             stages: ['Just Getting Started', 'Building Consistency', 'Leveling Up Daily'],
             fields: [
-                { key: 'indie_maker', label: 'Side Projects', subtitle: 'Build apps, tools, or creative ventures', image: './assets/images/onboarding/track-tech.svg', catId: 'cat_code', defaultTitle: 'Indie Side Project' },
-                { key: 'creative_hobby', label: 'Creative & Writing', subtitle: 'Art, music, journaling, content', image: './assets/images/onboarding/track-creative.svg', catId: 'cat_personal', defaultTitle: 'Creative Practice' },
-                { key: 'wellness', label: 'Health & Habits', subtitle: 'Workouts, nutrition, reading, mindfulness', image: './assets/images/onboarding/track-science.svg', catId: 'cat_health', defaultTitle: 'Daily Wellness' },
-                { key: 'life_admin', label: 'Life & Organization', subtitle: 'Budgeting, errands, personal routines', image: './assets/images/onboarding/track-general.svg', catId: 'cat_personal', defaultTitle: 'Personal Organization' },
+                { key: 'indie_maker', label: 'Side Projects', subtitle: 'Build apps, tools, or creative ventures', image: resolveAsset('./assets/images/onboarding/track-tech.svg'), catId: 'cat_code', defaultTitle: 'Indie Side Project' },
+                { key: 'creative_hobby', label: 'Creative & Writing', subtitle: 'Art, music, journaling, content', image: resolveAsset('./assets/images/onboarding/track-creative.svg'), catId: 'cat_personal', defaultTitle: 'Creative Practice' },
+                { key: 'wellness', label: 'Health & Habits', subtitle: 'Workouts, nutrition, reading, mindfulness', image: resolveAsset('./assets/images/onboarding/track-science.svg'), catId: 'cat_health', defaultTitle: 'Daily Wellness' },
+                { key: 'life_admin', label: 'Life & Organization', subtitle: 'Budgeting, errands, personal routines', image: resolveAsset('./assets/images/onboarding/track-general.svg'), catId: 'cat_personal', defaultTitle: 'Personal Organization' },
             ],
             goals: [
                 { key: 'habit', label: 'Daily Consistency Streak', task: (t) => `Complete today's 30-minute focus session on ${t}` },
@@ -117,16 +119,16 @@
     };
 
     const SCREENSHOTS = [
-        { file: './screenshots/01_landing.png', title: '01 · Landing Page', caption: 'Public showcase with live platform statistics and hero preview.' },
-        { file: './screenshots/02_register.png', title: '02 · Registration & Onboarding', caption: 'Account creation with standard user role enforcement and persona onboarding.' },
-        { file: './screenshots/03_login.png', title: '03 · Login & Rate Limiting', caption: 'Rate-limited authentication screen with demo account support.' },
-        { file: './screenshots/04_dashboard.png', title: '04 · User Dashboard', caption: 'XP progress bar, streak tracker, quick-add task widget, and 7-day XP chart.' },
-        { file: './screenshots/05_tasks_list.png', title: '05 · Task Management', caption: 'Searchable, multi-filter task list with List and Kanban Board views.' },
-        { file: './screenshots/06_task_detail.png', title: '06 · Task Detail & Proof Upload', caption: 'Task metadata, proof submission (images/files), and review status tracking.' },
-        { file: './screenshots/07_task_validation_errors.png', title: '07 · Form Request Validation', caption: 'Dedicated Laravel Form Request validation feedback on invalid input.' },
-        { file: './screenshots/08_project_detail.png', title: '08 · Project Workspace', caption: 'Project completion percentage bar and linked tasks with safe deletion.' },
-        { file: './screenshots/09_quests.png', title: '09 · Daily & Weekly Quests', caption: 'Timezone-normalized quest cycles with automatic progress & one-time rewards.' },
-        { file: './screenshots/10_admin_dashboard.png', title: '10 · Admin Console & Review Queue', caption: 'Protected admin analytics, task proof review & XP approval, and immutable audit trail.' },
+        { file: resolveAsset('./screenshots/01_landing.png'), title: '01 · Landing Page', caption: 'Public showcase with live platform statistics and hero preview.' },
+        { file: resolveAsset('./screenshots/02_register.png'), title: '02 · Registration & Onboarding', caption: 'Account creation with standard user role enforcement and persona onboarding.' },
+        { file: resolveAsset('./screenshots/03_login.png'), title: '03 · Login & Rate Limiting', caption: 'Rate-limited authentication screen with demo account support.' },
+        { file: resolveAsset('./screenshots/04_dashboard.png'), title: '04 · User Dashboard', caption: 'XP progress bar, streak tracker, quick-add task widget, and 7-day XP chart.' },
+        { file: resolveAsset('./screenshots/05_tasks_list.png'), title: '05 · Task Management', caption: 'Searchable, multi-filter task list with List and Kanban Board views.' },
+        { file: resolveAsset('./screenshots/06_task_detail.png'), title: '06 · Task Detail & Proof Upload', caption: 'Task metadata, proof submission (images/files), and review status tracking.' },
+        { file: resolveAsset('./screenshots/07_task_validation_errors.png'), title: '07 · Form Request Validation', caption: 'Dedicated Laravel Form Request validation feedback on invalid input.' },
+        { file: resolveAsset('./screenshots/08_project_detail.png'), title: '08 · Project Workspace', caption: 'Project completion percentage bar and linked tasks with safe deletion.' },
+        { file: resolveAsset('./screenshots/09_quests.png'), title: '09 · Daily & Weekly Quests', caption: 'Timezone-normalized quest cycles with automatic progress & one-time rewards.' },
+        { file: resolveAsset('./screenshots/10_admin_dashboard.png'), title: '10 · Admin Console & Review Queue', caption: 'Protected admin analytics, task proof review & XP approval, and immutable audit trail.' },
     ];
 
     // ---------- Helpers ----------
@@ -253,7 +255,7 @@
                 xpReward: 35,
                 completedAt: daysAgoIso(3, 14),
                 completedBeforeDue: true,
-                proofs: [{ name: 'erd_schema_v1.png', type: 'image/png', dataUrl: './erd.png', note: 'Normalized 12-table ERD exported from schema review.' }],
+                proofs: [{ name: 'erd_schema_v1.png', type: 'image/png', dataUrl: resolveAsset('./erd.png'), note: 'Normalized 12-table ERD exported from schema review.' }],
                 reviewNote: 'Clean 3NF normalization and composite indexes. Approved!',
                 reviewedBy: 'Elena Vance (Admin)',
             },
@@ -287,7 +289,7 @@
                 xpReward: 50,
                 completedAt: daysAgoIso(1, 13),
                 completedBeforeDue: true,
-                proofs: [{ name: 'auth_tests_passing.png', type: 'image/png', dataUrl: './screenshots/03_login.png', note: 'All role middleware tests passing.' }],
+                proofs: [{ name: 'auth_tests_passing.png', type: 'image/png', dataUrl: resolveAsset('./screenshots/03_login.png'), note: 'All role middleware tests passing.' }],
                 reviewNote: 'Solid security boundaries. Awarded 50 XP.',
                 reviewedBy: 'Elena Vance (Admin)',
             },
@@ -338,7 +340,7 @@
                 xpReward: 35,
                 completedAt: daysAgoIso(0, 11),
                 completedBeforeDue: true,
-                proofs: [{ name: 'dashboard_preview.png', type: 'image/png', dataUrl: './screenshots/04_dashboard.png', note: 'Responsive dashboard verified.' }],
+                proofs: [{ name: 'dashboard_preview.png', type: 'image/png', dataUrl: resolveAsset('./screenshots/04_dashboard.png'), note: 'Responsive dashboard verified.' }],
                 reviewNote: 'Looks super crisp! Awarded 35 XP.',
                 reviewedBy: 'Elena Vance (Admin)',
             },
@@ -361,7 +363,7 @@
                     {
                         name: 'questboard_dashboard_screenshot.png',
                         type: 'image/png',
-                        dataUrl: './screenshots/10_admin_dashboard.png',
+                        dataUrl: resolveAsset('./screenshots/10_admin_dashboard.png'),
                         note: 'Attached slide visuals and admin analytics screenshot ready for instructor/admin approval.',
                     },
                 ],
@@ -1040,7 +1042,7 @@
                     <div class="lg:col-span-6">
                         <div class="qb-card relative overflow-hidden shadow-2xl shadow-blue-950/60">
                             <div class="relative aspect-[16/10] w-full overflow-hidden">
-                                <img src="./assets/images/hero-banner.jpg" alt="QuestBoard command desk" class="h-full w-full object-cover">
+                                <img src="${resolveAsset('./assets/images/hero-banner.jpg')}" alt="QuestBoard command desk" class="h-full w-full object-cover">
                                 <div class="absolute inset-0 bg-gradient-to-t from-[#111827] via-[#111827]/35 to-transparent"></div>
                                 <div class="absolute top-4 right-4 left-4 flex flex-wrap items-center justify-between gap-2">
                                     <span class="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-[#0b1120]/85 px-3 py-1 text-xs font-bold text-amber-300 backdrop-blur-md">
@@ -1082,12 +1084,12 @@
 
                 <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     ${[
-                        { href: '#onboarding', img: './assets/images/onboarding/path-student.jpg', tag: 'New · Visual Wizard', title: 'Persona Onboarding & Task Generator', desc: 'Choose Student, Professional, or Personal Explorer with course/role questions to auto-generate tailored starter tasks.' },
-                        { href: '#admin-reviews', img: './assets/images/banner-admin.jpg', tag: 'New · Anti-Abuse XP', title: 'Proof Upload & Admin XP Review', desc: 'Users upload image/file proofs for review; admins verify completion, decide the exact XP awarded, or request revisions.' },
-                        { href: '#tasks', img: './assets/images/banner-tasks.jpg', tag: 'List & Kanban', title: 'Task Management Board', desc: 'Manage Pending, In Progress, Pending Review, Needs Revision, and Completed tasks with search and multi-filters.' },
-                        { href: '#quests', img: './assets/images/banner-quests.jpg', tag: 'Daily & Weekly', title: 'Quests & Achievements', desc: 'Approved tasks automatically progress daily/weekly quests and unlock 9 achievement milestones with one-time bonus XP.' },
-                        { href: '#leaderboard', img: './assets/images/banner-leaderboard.jpg', tag: 'Privacy Opt-Out', title: 'Fair Leaderboards & Ledger', desc: 'Weekly & All-Time rankings with opt-out privacy, plus full inspection of every idempotency_key in the XP ledger.' },
-                        { href: '#showcase', img: './assets/images/banner-projects.jpg', tag: 'Instructor Guide', title: 'Screenshots, ERD & Setup', desc: 'Admin credentials, evaluator walkthrough checklist, 10 Laravel screenshots, and normalized ER diagram.' },
+                        { href: '#onboarding', img: resolveAsset('./assets/images/onboarding/path-student.jpg'), tag: 'New · Visual Wizard', title: 'Persona Onboarding & Task Generator', desc: 'Choose Student, Professional, or Personal Explorer with course/role questions to auto-generate tailored starter tasks.' },
+                        { href: '#admin-reviews', img: resolveAsset('./assets/images/banner-admin.jpg'), tag: 'New · Anti-Abuse XP', title: 'Proof Upload & Admin XP Review', desc: 'Users upload image/file proofs for review; admins verify completion, decide the exact XP awarded, or request revisions.' },
+                        { href: '#tasks', img: resolveAsset('./assets/images/banner-tasks.jpg'), tag: 'List & Kanban', title: 'Task Management Board', desc: 'Manage Pending, In Progress, Pending Review, Needs Revision, and Completed tasks with search and multi-filters.' },
+                        { href: '#quests', img: resolveAsset('./assets/images/banner-quests.jpg'), tag: 'Daily & Weekly', title: 'Quests & Achievements', desc: 'Approved tasks automatically progress daily/weekly quests and unlock 9 achievement milestones with one-time bonus XP.' },
+                        { href: '#leaderboard', img: resolveAsset('./assets/images/banner-leaderboard.jpg'), tag: 'Privacy Opt-Out', title: 'Fair Leaderboards & Ledger', desc: 'Weekly & All-Time rankings with opt-out privacy, plus full inspection of every idempotency_key in the XP ledger.' },
+                        { href: '#showcase', img: resolveAsset('./assets/images/banner-projects.jpg'), tag: 'Instructor Guide', title: 'Screenshots, ERD & Setup', desc: 'Admin credentials, evaluator walkthrough checklist, 10 Laravel screenshots, and normalized ER diagram.' },
                     ].map((card) => `
                         <a href="${card.href}" class="qb-card qb-card-hover group overflow-hidden block">
                             <div class="relative h-36 overflow-hidden">
@@ -1472,7 +1474,7 @@
         <div class="space-y-6 animate-fade-in">
             <div class="qb-card relative overflow-hidden">
                 <div class="relative h-32 w-full overflow-hidden">
-                    <img src="./assets/images/banner-tasks.jpg" alt="Tasks" class="h-full w-full object-cover">
+                    <img src="${resolveAsset('./assets/images/banner-tasks.jpg')}" alt="Tasks" class="h-full w-full object-cover">
                     <div class="absolute inset-0 bg-gradient-to-r from-[#0b1120] via-[#0b1120]/85 to-transparent"></div>
                     <div class="absolute inset-0 flex flex-wrap items-center justify-between gap-4 px-6">
                         <div>
@@ -1562,7 +1564,7 @@
         <div class="space-y-6 animate-fade-in">
             <div class="qb-card relative overflow-hidden">
                 <div class="relative h-36 w-full overflow-hidden">
-                    <img src="./assets/images/banner-admin.jpg" alt="Admin Task Review" class="h-full w-full object-cover">
+                    <img src="${resolveAsset('./assets/images/banner-admin.jpg')}" alt="Admin Task Review" class="h-full w-full object-cover">
                     <div class="absolute inset-0 bg-gradient-to-r from-[#0b1120] via-[#0b1120]/85 to-transparent"></div>
                     <div class="absolute inset-0 flex flex-wrap items-center justify-between gap-4 px-6">
                         <div>
@@ -1617,8 +1619,8 @@
                                         ${proofs.map((pr) => `
                                             <div class="rounded-lg border border-slate-800 bg-[#0b1120] p-3">
                                                 ${pr.dataUrl && pr.type && pr.type.startsWith('image/') ? `
-                                                    <button type="button" data-action="lightbox" data-src="${esc(pr.dataUrl)}" data-caption="${esc(pr.name + (pr.note ? ' — ' + pr.note : ''))}" class="mb-2 block w-full overflow-hidden rounded-lg border border-slate-800">
-                                                        <img src="${esc(pr.dataUrl)}" alt="${esc(pr.name)}" class="max-h-40 w-full object-cover">
+                                                    <button type="button" data-action="lightbox" data-src="${esc(resolveAsset(pr.dataUrl))}" data-caption="${esc(pr.name + (pr.note ? ' — ' + pr.note : ''))}" class="mb-2 block w-full overflow-hidden rounded-lg border border-slate-800">
+                                                        <img src="${esc(resolveAsset(pr.dataUrl))}" alt="${esc(pr.name)}" class="max-h-40 w-full object-cover">
                                                     </button>
                                                 ` : `
                                                     <div class="mb-2 flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/80 px-3 py-2 text-xs text-blue-300">
@@ -1672,7 +1674,7 @@
         <div class="space-y-6 animate-fade-in">
             <div class="qb-card relative overflow-hidden">
                 <div class="relative h-32 w-full overflow-hidden">
-                    <img src="./assets/images/banner-projects.jpg" alt="Projects" class="h-full w-full object-cover">
+                    <img src="${resolveAsset('./assets/images/banner-projects.jpg')}" alt="Projects" class="h-full w-full object-cover">
                     <div class="absolute inset-0 bg-gradient-to-r from-[#0b1120] via-[#0b1120]/80 to-transparent"></div>
                     <div class="absolute inset-0 flex flex-wrap items-center justify-between gap-4 px-6">
                         <div>
@@ -1737,7 +1739,7 @@
         <div class="space-y-6 animate-fade-in">
             <div class="qb-card relative overflow-hidden">
                 <div class="relative h-32 w-full overflow-hidden">
-                    <img src="./assets/images/banner-quests.jpg" alt="Quests" class="h-full w-full object-cover">
+                    <img src="${resolveAsset('./assets/images/banner-quests.jpg')}" alt="Quests" class="h-full w-full object-cover">
                     <div class="absolute inset-0 bg-gradient-to-r from-[#0b1120] via-[#0b1120]/80 to-transparent"></div>
                     <div class="absolute inset-0 flex items-center px-6">
                         <div>
@@ -1791,7 +1793,7 @@
         <div class="space-y-6 animate-fade-in">
             <div class="qb-card relative overflow-hidden">
                 <div class="relative h-32 w-full overflow-hidden">
-                    <img src="./assets/images/banner-achievements.jpg" alt="Achievements" class="h-full w-full object-cover">
+                    <img src="${resolveAsset('./assets/images/banner-achievements.jpg')}" alt="Achievements" class="h-full w-full object-cover">
                     <div class="absolute inset-0 bg-gradient-to-r from-[#0b1120] via-[#0b1120]/80 to-transparent"></div>
                     <div class="absolute inset-0 flex flex-wrap items-center justify-between gap-4 px-6">
                         <div>
@@ -1839,7 +1841,7 @@
         <div class="space-y-6 animate-fade-in">
             <div class="qb-card relative overflow-hidden">
                 <div class="relative h-32 w-full overflow-hidden">
-                    <img src="./assets/images/banner-leaderboard.jpg" alt="Leaderboard" class="h-full w-full object-cover">
+                    <img src="${resolveAsset('./assets/images/banner-leaderboard.jpg')}" alt="Leaderboard" class="h-full w-full object-cover">
                     <div class="absolute inset-0 bg-gradient-to-r from-[#0b1120] via-[#0b1120]/80 to-transparent"></div>
                     <div class="absolute inset-0 flex flex-wrap items-center justify-between gap-4 px-6">
                         <div>
@@ -1955,7 +1957,7 @@
         <div class="space-y-8 animate-fade-in">
             <div class="qb-card relative overflow-hidden">
                 <div class="relative h-36 w-full overflow-hidden">
-                    <img src="./assets/images/banner-admin.jpg" alt="Instructor Guide & Screenshots" class="h-full w-full object-cover">
+                    <img src="${resolveAsset('./assets/images/banner-admin.jpg')}" alt="Instructor Guide & Screenshots" class="h-full w-full object-cover">
                     <div class="absolute inset-0 bg-gradient-to-r from-[#0b1120] via-[#0b1120]/85 to-transparent"></div>
                     <div class="absolute inset-0 flex flex-wrap items-center justify-between gap-4 px-6">
                         <div>
@@ -2007,8 +2009,8 @@ php artisan serve</code></pre>
             <div class="qb-card p-6">
                 <h2 class="text-lg font-bold text-white">Entity-Relationship Diagram (ERD)</h2>
                 <p class="text-xs text-slate-400">Click the diagram to inspect full resolution.</p>
-                <button type="button" data-action="lightbox" data-src="./erd.png" data-caption="QuestBoard Normalized Entity-Relationship Diagram" class="mt-4 block w-full overflow-hidden rounded-xl border border-slate-800 bg-slate-950/80 p-2 transition hover:border-blue-500/50">
-                    <img src="./erd.png" alt="QuestBoard ERD" class="mx-auto max-h-[460px] w-auto rounded-lg object-contain">
+                <button type="button" data-action="lightbox" data-src="${resolveAsset('./erd.png')}" data-caption="QuestBoard Normalized Entity-Relationship Diagram" class="mt-4 block w-full overflow-hidden rounded-xl border border-slate-800 bg-slate-950/80 p-2 transition hover:border-blue-500/50">
+                    <img src="${resolveAsset('./erd.png')}" alt="QuestBoard ERD" class="mx-auto max-h-[460px] w-auto rounded-lg object-contain">
                 </button>
             </div>
 
@@ -2118,7 +2120,7 @@ php artisan serve</code></pre>
             } else if (file) {
                 finalize({ name: file.name, type: file.type || 'application/octet-stream', dataUrl: null, note });
             } else {
-                finalize({ name: 'demo_proof_screenshot.png', type: 'image/png', dataUrl: './screenshots/06_task_detail.png', note });
+                finalize({ name: 'demo_proof_screenshot.png', type: 'image/png', dataUrl: resolveAsset('./screenshots/06_task_detail.png'), note });
             }
         });
     }

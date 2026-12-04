@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuestBoard — Gamified Productivity &amp; Admin-Verified XP Progression (Live Demo)</title>
+    <meta name="description" content="Interactive GitHub Pages demo of QuestBoard: personalized Student/Professional onboarding, task proof submission &amp; admin XP approval, idempotent XP ledger, quests, achievements, leaderboard, and Pip companion.">
+    <link rel="icon" type="image/png" href="./docs/favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                    },
+                },
+            },
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+    <link rel="stylesheet" href="./docs/styles.css">
+</head>
+<body class="bg-[#0b1120] text-slate-200 antialiased selection:bg-blue-500/30 selection:text-white">
+
+    <!-- Sticky Top Bar -->
+    <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-[#0b1120]/90 backdrop-blur-xl">
+        <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:px-6 lg:px-8">
+            <a href="#landing" class="flex items-center gap-2.5 shrink-0">
+                <img src="./docs/assets/images/questboard-logo.png" alt="QuestBoard Logo"
+                     class="h-9 w-9 rounded-xl object-cover ring-1 ring-blue-400/40 shadow-lg shadow-blue-500/20">
+                <div class="flex items-center gap-1.5">
+                    <span class="text-base font-extrabold tracking-tight text-white">QuestBoard</span>
+                    <span class="rounded bg-teal-500/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-teal-300 border border-teal-500/30">Live Demo</span>
+                </div>
+            </a>
+
+            <!-- Desktop Navigation -->
+            <nav class="hidden items-center gap-0.5 xl:flex" aria-label="Primary Navigation">
+                <a href="#landing" data-nav-route="landing" class="qb-nav-link text-xs py-1.5 px-2">Home</a>
+                <a href="#onboarding" data-nav-route="onboarding" class="qb-nav-link text-xs py-1.5 px-2">Onboarding</a>
+                <a href="#dashboard" data-nav-route="dashboard" class="qb-nav-link text-xs py-1.5 px-2">Dashboard</a>
+                <a href="#tasks" data-nav-route="tasks" class="qb-nav-link text-xs py-1.5 px-2">Tasks</a>
+                <a href="#admin-reviews" data-nav-route="admin-reviews" class="qb-nav-link text-xs py-1.5 px-2 text-amber-200">
+                    <span>Admin Review</span>
+                    <span id="nav-review-badge" class="hidden rounded-full bg-amber-500/25 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">0</span>
+                </a>
+                <a href="#projects" data-nav-route="projects" class="qb-nav-link text-xs py-1.5 px-2">Projects</a>
+                <a href="#quests" data-nav-route="quests" class="qb-nav-link text-xs py-1.5 px-2">Quests</a>
+                <a href="#achievements" data-nav-route="achievements" class="qb-nav-link text-xs py-1.5 px-2">Achievements</a>
+                <a href="#leaderboard" data-nav-route="leaderboard" class="qb-nav-link text-xs py-1.5 px-2">Leaderboard</a>
+                <a href="#ledger" data-nav-route="ledger" class="qb-nav-link text-xs py-1.5 px-2">Ledger</a>
+                <a href="#showcase" data-nav-route="showcase" class="qb-nav-link text-xs py-1.5 px-2">Docs &amp; ERD</a>
+            </nav>
+
+            <!-- Live HUD & Role Switcher -->
+            <div class="flex items-center gap-1.5">
+                <button type="button" id="qb-role-toggle" title="Switch active demo persona between User (Alex) and Admin (Elena)"
+                        class="hidden items-center gap-1.5 rounded-full border border-blue-500/35 bg-blue-500/10 px-2.5 py-1 text-[11px] font-semibold text-blue-200 hover:bg-blue-500/20 md:inline-flex">
+                    <span id="qb-role-label">👤 User: Alex</span>
+                </button>
+
+                <div class="hidden items-center gap-1.5 rounded-full border border-slate-800 bg-slate-900/90 px-2.5 py-1 text-[11px] sm:flex">
+                    <span id="hud-level" class="font-bold text-amber-300">Lv. 3</span>
+                    <span class="text-slate-600">·</span>
+                    <span id="hud-xp" class="font-semibold text-blue-300">520 XP</span>
+                    <span class="text-slate-600">·</span>
+                    <span id="hud-streak" class="font-semibold text-teal-300">🔥 4d</span>
+                </div>
+
+                <button type="button" id="qb-reset-demo" title="Reset localStorage demo data"
+                        class="rounded-lg border border-slate-700/80 bg-slate-800/70 px-2 py-1.5 text-xs font-medium text-slate-300 hover:bg-slate-700 hover:text-white">
+                    ↺
+                </button>
+
+                <button type="button" id="qb-mobile-menu-btn"
+                        class="inline-flex items-center justify-center rounded-lg border border-slate-700 bg-slate-800/80 p-1.5 text-slate-200 hover:bg-slate-700 xl:hidden"
+                        aria-label="Toggle Menu">
+                    ☰
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile / Tablet Navigation Drawer -->
+        <div id="qb-mobile-nav" class="hidden border-t border-slate-800 bg-[#0d1425] px-4 py-3 xl:hidden">
+            <div class="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+                <a href="#landing" data-nav-route="landing" class="qb-nav-link text-xs">Home</a>
+                <a href="#onboarding" data-nav-route="onboarding" class="qb-nav-link text-xs">Onboarding</a>
+                <a href="#dashboard" data-nav-route="dashboard" class="qb-nav-link text-xs">Dashboard</a>
+                <a href="#tasks" data-nav-route="tasks" class="qb-nav-link text-xs">Tasks</a>
+                <a href="#admin-reviews" data-nav-route="admin-reviews" class="qb-nav-link text-xs text-amber-200">Admin Review</a>
+                <a href="#projects" data-nav-route="projects" class="qb-nav-link text-xs">Projects</a>
+                <a href="#quests" data-nav-route="quests" class="qb-nav-link text-xs">Quests</a>
+                <a href="#achievements" data-nav-route="achievements" class="qb-nav-link text-xs">Achievements</a>
+                <a href="#leaderboard" data-nav-route="leaderboard" class="qb-nav-link text-xs">Leaderboard</a>
+                <a href="#ledger" data-nav-route="ledger" class="qb-nav-link text-xs">XP Ledger</a>
+                <a href="#showcase" data-nav-route="showcase" class="qb-nav-link text-xs">Docs &amp; ERD</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dynamic View Container -->
+    <main class="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
+        <div id="qb-view-root"></div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-14 border-t border-slate-800/80 bg-[#070b14]/80">
+        <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-6 text-xs text-slate-500 sm:flex-row sm:px-6 lg:px-8">
+            <div class="flex items-center gap-2">
+                <img src="./docs/assets/images/questboard-logo.png" alt="QuestBoard" class="h-5 w-5 rounded object-cover">
+                <span><strong class="text-slate-300">QuestBoard</strong> · Laravel 13, MySQL/MariaDB, Blade, Tailwind CSS v4, Alpine.js &amp; Chart.js</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <a href="#onboarding" class="hover:text-slate-300">Onboarding</a>
+                <a href="#admin-reviews" class="hover:text-amber-300">Admin Review</a>
+                <a href="#showcase" class="hover:text-slate-300">Docs &amp; ERD</a>
+                <a href="https://github.com/AsherDeGuzman/QuestsBoard" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:text-blue-300">GitHub Repository ↗</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast Notifications Stack -->
+    <div id="qb-toast-host" class="pointer-events-none fixed top-16 right-4 z-50 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2"></div>
+
+    <!-- Modal / Lightbox Root -->
+    <div id="qb-modal-root"></div>
+
+    <!-- Pip — 60 FPS Draggable Interactive Companion -->
+    <div id="qb-companion-root"
+         class="pointer-events-none fixed inset-0 z-40 select-none"
+         aria-live="polite">
+
+        <!-- Floating Draggable Pip Actor -->
+        <div data-pip-actor
+             class="pointer-events-auto fixed top-0 left-0 h-24 w-24 cursor-grab touch-none"
+             style="will-change: transform;"
+             role="button"
+             tabindex="0"
+             aria-label="Pip companion helper — drag to move or click for help"
+             title="Drag Pip anywhere · Click for help · Double-click to cheer!">
+
+            <!-- Floating Quick Speech Toast -->
+            <div data-pip-toast
+                 class="pointer-events-none absolute -top-16 right-0 w-56 translate-y-1 rounded-xl border border-teal-400/40 bg-[#0d1526]/95 px-3 py-2 text-center text-[11px] font-medium leading-snug text-teal-100 opacity-0 shadow-xl shadow-slate-950/70 backdrop-blur-md transition-all duration-200">
+                <span data-pip-toast-text></span>
+            </div>
+
+            <!-- 60 FPS Sparkle Particle Canvas -->
+            <canvas data-pip-canvas
+                    class="pointer-events-none absolute top-1/2 left-1/2 h-[180px] w-[180px] -translate-x-1/2 -translate-y-1/2"></canvas>
+
+            <!-- Glowing Teal-Gold Aura -->
+            <div data-pip-aura
+                 class="pointer-events-none absolute inset-2 rounded-full bg-radial-pip blur-md"></div>
+
+            <!-- Animated Sprite Container -->
+            <div data-pip-sprite-wrap class="relative h-full w-full" style="will-change: transform;">
+                <img data-pip-idle
+                     src="./docs/assets/images/companion-pip.png"
+                     alt="Pip the QuestBoard companion"
+                     draggable="false"
+                     class="pointer-events-none absolute inset-0 h-full w-full object-contain drop-shadow-[0_10px_14px_rgba(2,6,23,0.75)] transition-all duration-150">
+                <img data-pip-cheer
+                     src="./docs/assets/images/companion-pip-cheer.png"
+                     alt="Pip celebrating"
+                     draggable="false"
+                     class="pointer-events-none absolute inset-0 h-full w-full scale-90 object-contain opacity-0 drop-shadow-[0_10px_18px_rgba(20,184,166,0.55)] transition-all duration-150">
+            </div>
+
+            <span class="pointer-events-none absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-full border border-teal-400/40 bg-[#0b1120]/90 px-2 py-0.5 text-[10px] font-bold tracking-wide text-teal-300 shadow">
+                Pip
+            </span>
+        </div>
+
+        <!-- Interactive Helper Popover -->
+        <div data-pip-popover
+             class="pointer-events-auto fixed top-0 left-0 hidden w-[296px] origin-bottom-right scale-95 rounded-2xl border border-slate-700/80 bg-[#0f172a]/95 p-4 text-left opacity-0 shadow-2xl shadow-black/70 backdrop-blur-xl transition-all duration-150">
+            <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+                <div class="flex items-center gap-2">
+                    <img src="./docs/assets/images/companion-pip.png" alt="Pip" class="h-7 w-7 rounded-full bg-slate-800/80 object-contain p-0.5 ring-1 ring-teal-400/40">
+                    <div>
+                        <div class="text-xs font-bold text-white">Pip · Quest Companion</div>
+                        <div class="text-[10px] text-teal-300">Always here to help · Drag me anywhere</div>
+                    </div>
+                </div>
+                <button type="button" data-pip-close class="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white" aria-label="Close helper">✕</button>
+            </div>
+
+            <p data-pip-speech class="mt-3 rounded-xl border border-slate-800 bg-slate-900/80 p-3 text-xs leading-relaxed text-slate-200">
+                Submit proof on any task, then switch to Admin Review to decide the XP reward and approve completion!
+            </p>
+
+            <div class="mt-3 grid grid-cols-3 gap-1.5 text-center">
+                <div class="rounded-lg border border-slate-800 bg-slate-900/70 px-2 py-1.5">
+                    <div class="text-[10px] text-slate-400">Level</div>
+                    <div data-pip-stat-level class="text-xs font-bold text-amber-300">3</div>
+                </div>
+                <div class="rounded-lg border border-slate-800 bg-slate-900/70 px-2 py-1.5">
+                    <div class="text-[10px] text-slate-400">Streak</div>
+                    <div data-pip-stat-streak class="text-xs font-bold text-teal-300">4d</div>
+                </div>
+                <div class="rounded-lg border border-slate-800 bg-slate-900/70 px-2 py-1.5">
+                    <div class="text-[10px] text-slate-400">Open</div>
+                    <div data-pip-stat-open class="text-xs font-bold text-blue-300">5</div>
+                </div>
+            </div>
+
+            <div class="mt-3 grid grid-cols-2 gap-1.5 text-xs">
+                <button type="button" data-pip-nav="#onboarding" class="qb-btn-primary py-1.5 text-xs">Onboarding</button>
+                <button type="button" data-pip-nav="#tasks" class="qb-btn-secondary py-1.5 text-xs">Task Board</button>
+                <button type="button" data-pip-nav="#admin-reviews" class="qb-btn-secondary py-1.5 text-xs text-amber-300">Admin Review</button>
+                <button type="button" data-pip-nav="#showcase" class="qb-btn-secondary py-1.5 text-xs">Docs &amp; ERD</button>
+            </div>
+
+            <div class="mt-3 flex items-center justify-between gap-1 border-t border-slate-800 pt-2.5 text-[11px]">
+                <div class="flex items-center gap-1.5">
+                    <button type="button" data-pip-next-tip class="rounded-md bg-slate-800 px-2 py-1 font-medium text-slate-200 hover:bg-slate-700">Next Tip</button>
+                    <button type="button" data-pip-cheer-btn class="rounded-md bg-teal-500/15 px-2 py-1 font-medium text-teal-300 hover:bg-teal-500/25">Cheer ✨</button>
+                </div>
+                <div class="flex items-center gap-1">
+                    <button type="button" data-pip-reset class="rounded-md px-1.5 py-1 text-slate-400 hover:bg-slate-800 hover:text-white" title="Reset position">Reset</button>
+                    <button type="button" data-pip-minimize-btn class="rounded-md px-1.5 py-1 text-slate-400 hover:bg-slate-800 hover:text-white" title="Hide to corner">Hide</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Minimized Summon Pill -->
+        <button type="button"
+                data-pip-minimized
+                class="pointer-events-auto fixed right-4 bottom-4 hidden items-center gap-2 rounded-full border border-teal-400/40 bg-[#0d1526]/95 py-1.5 pr-3.5 pl-1.5 text-xs font-semibold text-teal-200 shadow-lg shadow-black/50 backdrop-blur-md hover:border-teal-300 hover:text-white"
+                aria-label="Summon Pip companion">
+            <img src="./docs/assets/images/companion-pip.png" alt="Pip" class="h-7 w-7 rounded-full object-contain">
+            <span>Summon Pip</span>
+        </button>
+    </div>
+
+    <script>window.QB_ASSET_BASE = './docs/';</script>
+    <script src="./docs/companion.js"></script>
+    <script src="./docs/app.js"></script>
+</body>
+</html>
