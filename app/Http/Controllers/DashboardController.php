@@ -10,7 +10,6 @@ use App\Models\Task;
 use App\Models\UserAchievement;
 use App\Models\XpTransaction;
 use App\Services\LevelService;
-use App\Services\PlatformSettingService;
 use App\Services\QuestProgressService;
 use App\Services\StreakService;
 use Illuminate\Http\Request;
@@ -22,7 +21,6 @@ class DashboardController extends Controller
         private readonly LevelService $levelService,
         private readonly StreakService $streakService,
         private readonly QuestProgressService $questProgressService,
-        private readonly PlatformSettingService $settingService,
     ) {}
 
     public function __invoke(Request $request): View
@@ -39,8 +37,9 @@ class DashboardController extends Controller
         // Today's & urgent focus tasks (eager-loaded to prevent N+1).
         $focusTasks = Task::query()
             ->where('user_id', $user->id)
-            ->whereIn('status', [TaskStatus::Pending->value, TaskStatus::InProgress->value])
+            ->whereIn('status', [TaskStatus::Pending->value, TaskStatus::InProgress->value, TaskStatus::Rejected->value])
             ->with(['category', 'project'])
+            ->orderByRaw("CASE status WHEN 'rejected' THEN 0 ELSE 1 END")
             ->orderByRaw('CASE WHEN due_at IS NOT NULL AND due_at <= ? THEN 0 ELSE 1 END', [$todayEndUtc->format('Y-m-d H:i:s')])
             ->orderByRaw("CASE priority WHEN 'urgent' THEN 1 WHEN 'high' THEN 2 WHEN 'medium' THEN 3 ELSE 4 END")
             ->orderBy('due_at')
@@ -56,7 +55,7 @@ class DashboardController extends Controller
 
         $overdueCount = Task::query()
             ->where('user_id', $user->id)
-            ->whereIn('status', [TaskStatus::Pending->value, TaskStatus::InProgress->value])
+            ->whereIn('status', [TaskStatus::Pending->value, TaskStatus::InProgress->value, TaskStatus::Rejected->value])
             ->whereNotNull('due_at')
             ->where('due_at', '<', now()->utc())
             ->count();
@@ -64,6 +63,8 @@ class DashboardController extends Controller
         $taskStats = [
             'pending' => (int) ($statusCounts[TaskStatus::Pending->value] ?? 0),
             'in_progress' => (int) ($statusCounts[TaskStatus::InProgress->value] ?? 0),
+            'pending_review' => (int) ($statusCounts[TaskStatus::PendingReview->value] ?? 0),
+            'rejected' => (int) ($statusCounts[TaskStatus::Rejected->value] ?? 0),
             'completed' => (int) ($statusCounts[TaskStatus::Completed->value] ?? 0),
             'overdue' => $overdueCount,
         ];
@@ -111,7 +112,6 @@ class DashboardController extends Controller
             ->where('status', ProjectStatus::Active->value)
             ->orderBy('name')
             ->get();
-        $priorityXpMap = $this->settingService->priorityXpMap();
 
         return view('dashboard.index', compact(
             'user',
@@ -125,7 +125,6 @@ class DashboardController extends Controller
             'xpChart',
             'categories',
             'projects',
-            'priorityXpMap',
         ));
     }
 }

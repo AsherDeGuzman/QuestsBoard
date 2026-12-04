@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\AdminCategoryController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminQuestController;
 use App\Http\Controllers\Admin\AdminSettingController;
+use App\Http\Controllers\Admin\AdminTaskReviewController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\PasswordResetController;
@@ -16,10 +17,12 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LeaderboardController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\QuestController;
 use App\Http\Controllers\TaskController;
+use App\Http\Controllers\TaskProofController;
 use Illuminate\Support\Facades\Route;
 
 // Public landing page
@@ -50,12 +53,21 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
+    // Visual Onboarding & Starter Quest Generator
+    Route::get('/onboarding', [OnboardingController::class, 'show'])->name('onboarding.show');
+    Route::post('/onboarding', [OnboardingController::class, 'store'])->name('onboarding.store');
+
     // Tasks & state transitions
     Route::resource('tasks', TaskController::class);
-    Route::patch('/tasks/{task}/complete', [TaskController::class, 'complete'])->name('tasks.complete');
+    Route::post('/tasks/{task}/submit-review', [TaskController::class, 'submitForReview'])->name('tasks.submit-review');
+    Route::patch('/tasks/{task}/withdraw-review', [TaskController::class, 'withdrawReview'])->name('tasks.withdraw-review');
     Route::patch('/tasks/{task}/reopen', [TaskController::class, 'reopen'])->name('tasks.reopen');
     Route::patch('/tasks/{task}/archive', [TaskController::class, 'archive'])->name('tasks.archive');
     Route::patch('/tasks/{task}/start', [TaskController::class, 'start'])->name('tasks.start');
+
+    // Proof files (authorized for task owner or admin)
+    Route::get('/task-proofs/{proof}', [TaskProofController::class, 'show'])->name('task-proofs.show');
+    Route::delete('/task-proofs/{proof}', [TaskProofController::class, 'destroy'])->name('task-proofs.destroy');
 
     // Categories & Projects
     Route::resource('categories', CategoryController::class)->except(['show']);
@@ -79,6 +91,11 @@ Route::middleware(['auth', 'active'])->group(function () {
     // Administrator area
     Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/', AdminDashboardController::class)->name('dashboard');
+
+        Route::get('/task-reviews', [AdminTaskReviewController::class, 'index'])->name('task-reviews.index');
+        Route::get('/task-reviews/{task}', [AdminTaskReviewController::class, 'show'])->name('task-reviews.show');
+        Route::post('/task-reviews/{task}/approve', [AdminTaskReviewController::class, 'approve'])->name('task-reviews.approve');
+        Route::post('/task-reviews/{task}/reject', [AdminTaskReviewController::class, 'reject'])->name('task-reviews.reject');
 
         Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
         Route::get('/users/{user}', [AdminUserController::class, 'show'])->name('users.show');

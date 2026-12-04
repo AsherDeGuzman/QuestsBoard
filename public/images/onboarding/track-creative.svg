@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="72%">
+      <stop offset="0%" stop-color="#221c44"/>
+      <stop offset="60%" stop-color="#0f162a"/>
+      <stop offset="100%" stop-color="#080d18"/>
+    </radialGradient>
+    <linearGradient id="glassViolet" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0.72"/>
+    </linearGradient>
+    <linearGradient id="glassTeal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#14b8a6" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0.7"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="50%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="10" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="640" height="360" fill="url(#bg)"/>
+
+  <!-- Orbiting light arcs -->
+  <ellipse cx="320" cy="180" rx="220" ry="92" stroke="#a78bfa" stroke-opacity="0.2" stroke-width="1.5" transform="rotate(-12 320 180)"/>
+  <ellipse cx="320" cy="180" rx="180" ry="74" stroke="#2dd4bf" stroke-opacity="0.18" stroke-width="1.5" transform="rotate(14 320 180)"/>
+
+  <!-- Left artboard canvas card -->
+  <g transform="translate(72 90)">
+    <rect width="194" height="148" rx="16" fill="url(#glassViolet)" stroke="#a78bfa" stroke-opacity="0.45" stroke-width="1.5"/>
+    <circle cx="64" cy="64" r="28" fill="#8b5cf6" fill-opacity="0.55" stroke="#ddd6fe" stroke-opacity="0.6"/>
+    <rect x="76" y="54" width="54" height="54" rx="10" fill="#14b8a6" fill-opacity="0.5" stroke="#99f6e4" stroke-opacity="0.65"/>
+    <circle cx="32" cy="124" r="7" fill="#38bdf8"/>
+    <circle cx="54" cy="124" r="7" fill="#a78bfa"/>
+    <circle cx="76" cy="124" r="7" fill="#2dd4bf"/>
+    <circle cx="98" cy="124" r="7" fill="#fbbf24"/>
+  </g>
+
+  <!-- Right typography/wireframe card -->
+  <g transform="translate(380 116)">
+    <rect width="188" height="136" rx="16" fill="url(#glassTeal)" stroke="#5eead4" stroke-opacity="0.4" stroke-width="1.5"/>
+    <path d="M26 98 C56 32, 114 32, 160 88" stroke="#fde68a" stroke-width="2.5" fill="none"/>
+    <circle cx="26" cy="98" r="5" fill="#fde68a"/>
+    <circle cx="160" cy="88" r="5" fill="#fde68a"/>
+    <circle cx="92" cy="46" r="6" fill="#2dd4bf"/>
+    <line x1="56" y1="46" x2="128" y2="46" stroke="#99f6e4" stroke-dasharray="3 3"/>
+    <rect x="24" y="112" width="140" height="8" rx="4" fill="#38bdf8" fill-opacity="0.6"/>
+  </g>
+
+  <!-- Center golden prism & spark -->
+  <g transform="translate(320 176)" filter="url(#glow)">
+    <polygon points="0,-58 54,40 -54,40" fill="#0f172a" fill-opacity="0.88" stroke="url(#goldGrad)" stroke-width="2.5"/>
+    <path d="M0 -22 L8 -2 L28 6 L8 14 L0 34 L-8 14 L-28 6 L-8 -2 Z" fill="url(#goldGrad)"/>
+  </g>
+</svg>

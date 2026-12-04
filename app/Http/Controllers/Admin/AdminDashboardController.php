@@ -34,6 +34,7 @@ class AdminDashboardController extends Controller
                 ->distinct('user_id')
                 ->count('user_id'),
             'tasks_completed_total' => Task::query()->where('status', TaskStatus::Completed->value)->count(),
+            'tasks_pending_review' => Task::query()->where('status', TaskStatus::PendingReview->value)->count(),
             'tasks_completed_period' => Task::query()
                 ->where('status', TaskStatus::Completed->value)
                 ->where('completed_at', '>=', $since)

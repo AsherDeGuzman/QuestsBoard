@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="70%">
+      <stop offset="0%" stop-color="#172544"/>
+      <stop offset="65%" stop-color="#0d1527"/>
+      <stop offset="100%" stop-color="#080d18"/>
+    </radialGradient>
+    <linearGradient id="glassBlue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0.65"/>
+    </linearGradient>
+    <linearGradient id="glassTeal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#14b8a6" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0.68"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fcd34d"/>
+      <stop offset="50%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+    <filter id="glowBlue" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glowGold" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="10" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="640" height="360" fill="url(#bg)"/>
+
+  <!-- Subtle circuit grid -->
+  <g stroke="#3b82f6" stroke-opacity="0.12" stroke-width="1">
+    <path d="M40 70 H160 L190 100 H280"/>
+    <path d="M600 90 H490 L460 120 H380"/>
+    <path d="M70 290 H190 L220 260 H310"/>
+    <path d="M580 280 H450 L420 250 H340"/>
+  </g>
+  <g fill="#38bdf8" fill-opacity="0.6">
+    <circle cx="40" cy="70" r="3"/><circle cx="190" cy="100" r="2.5"/>
+    <circle cx="600" cy="90" r="3"/><circle cx="460" cy="120" r="2.5"/>
+    <circle cx="70" cy="290" r="3"/><circle cx="580" cy="280" r="3"/>
+  </g>
+
+  <!-- Left floating terminal glass card -->
+  <g transform="translate(68 86)">
+    <rect width="196" height="142" rx="16" fill="url(#glassBlue)" stroke="#60a5fa" stroke-opacity="0.45" stroke-width="1.5"/>
+    <circle cx="22" cy="22" r="4" fill="#f43f5e" fill-opacity="0.8"/>
+    <circle cx="36" cy="22" r="4" fill="#f59e0b" fill-opacity="0.8"/>
+    <circle cx="50" cy="22" r="4" fill="#14b8a6" fill-opacity="0.8"/>
+    <rect x="20" y="44" width="76" height="8" rx="4" fill="#38bdf8" fill-opacity="0.85"/>
+    <rect x="104" y="44" width="44" height="8" rx="4" fill="#14b8a6" fill-opacity="0.65"/>
+    <rect x="34" y="64" width="112" height="8" rx="4" fill="#93c5fd" fill-opacity="0.5"/>
+    <rect x="34" y="84" width="84" height="8" rx="4" fill="#5eead4" fill-opacity="0.7"/>
+    <rect x="20" y="108" width="156" height="12" rx="6" fill="#0f172a" fill-opacity="0.8"/>
+    <rect x="20" y="108" width="112" height="12" rx="6" fill="#14b8a6"/>
+  </g>
+
+  <!-- Right floating architecture/git card -->
+  <g transform="translate(384 128)">
+    <rect width="188" height="134" rx="16" fill="url(#glassTeal)" stroke="#2dd4bf" stroke-opacity="0.45" stroke-width="1.5"/>
+    <path d="M36 42 V94 M36 62 C36 78 86 60 86 82 V94 M86 52 C86 68 142 52 142 74 V94" stroke="#5eead4" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="36" cy="40" r="7" fill="#0b1120" stroke="#38bdf8" stroke-width="3"/>
+    <circle cx="86" cy="50" r="7" fill="#0b1120" stroke="#2dd4bf" stroke-width="3"/>
+    <circle cx="142" cy="74" r="7" fill="#0b1120" stroke="#fbbf24" stroke-width="3"/>
+    <circle cx="36" cy="96" r="5" fill="#38bdf8"/>
+    <circle cx="86" cy="96" r="5" fill="#2dd4bf"/>
+    <circle cx="142" cy="96" r="5" fill="#fbbf24"/>
+  </g>
+
+  <!-- Center glowing code hexagon emblem -->
+  <g transform="translate(320 176)">
+    <circle r="72" fill="#3b82f6" fill-opacity="0.14" filter="url(#glowBlue)"/>
+    <polygon points="0,-60 52,-30 52,30 0,60 -52,30 -52,-30" fill="#0f172a" fill-opacity="0.85" stroke="url(#goldGrad)" stroke-width="2.5" filter="url(#glowGold)"/>
+    <path d="M-18,-14 L-32,0 L-18,14 M18,-14 L32,0 L18,14 M6,-20 L-6,20" stroke="#fcd34d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

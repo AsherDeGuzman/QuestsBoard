@@ -2,9 +2,10 @@
     $tz = auth()->user()->timezone ?: 'UTC';
     $defaultPriority = old('priority', isset($task) ? $task->priority->value : 'medium');
     $defaultDue = old('due_at', isset($task) && $task->due_at ? $task->due_at->copy()->setTimezone($tz)->format('Y-m-d\TH:i') : '');
+    $statusLocked = isset($task) && ($task->isCompleted() || $task->isPendingReview());
 @endphp
 
-<div class="space-y-5" x-data="{ priority: '{{ $defaultPriority }}', xpMap: @js($priorityXpMap) }">
+<div class="space-y-5">
     <div>
         <label for="title" class="qb-label">Task Title <span class="text-rose-400">*</span></label>
         <input id="title" name="title" type="text" required maxlength="180" value="{{ old('title', $task->title ?? '') }}" class="qb-input" placeholder="e.g., Complete database normalization lab">
@@ -19,21 +20,21 @@
         <div>
             <div class="flex items-center justify-between">
                 <label for="priority" class="qb-label">Priority <span class="text-rose-400">*</span></label>
-                <span class="mb-1.5 rounded bg-teal-500/15 px-2 py-0.5 text-xs font-semibold text-teal-300">
-                    Server XP: +<span x-text="xpMap[priority] ?? 20"></span> XP
+                <span class="mb-1.5 rounded border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-xs font-semibold text-amber-300">
+                    XP Decided by Admin
                 </span>
             </div>
-            <select id="priority" name="priority" x-model="priority" class="qb-input">
+            <select id="priority" name="priority" class="qb-input">
                 @foreach (\App\Enums\TaskPriority::cases() as $p)
-                    <option value="{{ $p->value }}">{{ $p->label() }} (+{{ $priorityXpMap[$p->value] ?? $p->defaultXp() }} XP)</option>
+                    <option value="{{ $p->value }}" @selected($defaultPriority === $p->value)>{{ $p->label() }}</option>
                 @endforeach
             </select>
-            <p class="mt-1 text-xs text-slate-500">XP reward is calculated server-side from priority settings.</p>
+            <p class="mt-1 text-xs text-slate-500">Priority helps organize urgency. An admin reviews your proof and decides completion &amp; XP.</p>
         </div>
 
         <div>
             <label for="status" class="qb-label">Status</label>
-            <select id="status" name="status" class="qb-input" @disabled(isset($task) && $task->isCompleted())>
+            <select id="status" name="status" class="qb-input" @disabled($statusLocked)>
                 @php
                     $statuses = isset($task)
                         ? [\App\Enums\TaskStatus::Pending, \App\Enums\TaskStatus::InProgress, \App\Enums\TaskStatus::Archived]
@@ -44,7 +45,11 @@
                 @endforeach
             </select>
             @if (isset($task) && $task->isCompleted())
-                <p class="mt-1 text-xs text-teal-400">Completed tasks use the dedicated Reopen action.</p>
+                <p class="mt-1 text-xs text-teal-400">This task was verified and marked Completed by an administrator.</p>
+            @elseif (isset($task) && $task->isPendingReview())
+                <p class="mt-1 text-xs text-amber-400">Currently awaiting admin review. Withdraw your submission to change status.</p>
+            @elseif (isset($task) && $task->isRejected())
+                <p class="mt-1 text-xs text-rose-400">Needs revision — upload updated proof on the task page to resubmit for admin review.</p>
             @endif
         </div>
     </div>

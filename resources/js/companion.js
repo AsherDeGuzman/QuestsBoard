@@ -154,6 +154,9 @@ export function initQuestCompanion() {
     const showToast = (msg, duration = 4200) => {
         if (!toastBubble || !toastText || isMinimized) return;
         toastText.textContent = msg;
+        const alignRight = pos.x + PIP_SIZE / 2 > window.innerWidth * 0.5;
+        toastBubble.style.right = alignRight ? '0px' : 'auto';
+        toastBubble.style.left = alignRight ? 'auto' : '0px';
         toastBubble.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-1');
         toastBubble.classList.add('opacity-100', 'translate-y-0');
         clearTimeout(toastTimer);

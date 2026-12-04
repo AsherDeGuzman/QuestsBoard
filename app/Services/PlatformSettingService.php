@@ -17,11 +17,11 @@ class PlatformSettingService
     public function definitions(): array
     {
         return [
-            'xp_reward_low' => ['default' => '10', 'description' => 'XP awarded when completing a Low priority task'],
-            'xp_reward_medium' => ['default' => '20', 'description' => 'XP awarded when completing a Medium priority task'],
-            'xp_reward_high' => ['default' => '35', 'description' => 'XP awarded when completing a High priority task'],
-            'xp_reward_urgent' => ['default' => '50', 'description' => 'XP awarded when completing an Urgent priority task'],
-            'max_task_xp' => ['default' => '200', 'description' => 'Upper safety cap for any single task XP reward'],
+            'xp_reward_low' => ['default' => '10', 'description' => 'Suggested admin XP reference for Low priority tasks'],
+            'xp_reward_medium' => ['default' => '20', 'description' => 'Suggested admin XP reference for Medium priority tasks'],
+            'xp_reward_high' => ['default' => '35', 'description' => 'Suggested admin XP reference for High priority tasks'],
+            'xp_reward_urgent' => ['default' => '50', 'description' => 'Suggested admin XP reference for Urgent priority tasks'],
+            'max_task_xp' => ['default' => '200', 'description' => 'Maximum XP an admin can award for any single task review'],
         ];
     }
 

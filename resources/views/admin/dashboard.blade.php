@@ -39,7 +39,10 @@
             <div class="text-xs font-medium uppercase tracking-wider text-slate-400">Tasks Completed</div>
             <div class="mt-2 text-3xl font-bold text-teal-300">{{ number_format($metrics['tasks_completed_total']) }}</div>
             <p class="mt-1.5 text-xs text-slate-400">
-                +{{ number_format($metrics['tasks_completed_period']) }} in last {{ $days }} days
+                +{{ number_format($metrics['tasks_completed_period']) }} in {{ $days }}d ·
+                <a href="{{ route('admin.task-reviews.index') }}" class="font-semibold text-amber-300 hover:underline">
+                    {{ number_format($metrics['tasks_pending_review']) }} pending review
+                </a>
             </p>
         </div>
 
@@ -79,6 +82,13 @@
             <p class="mt-1 text-xs text-slate-400">Jump directly into protected management tools.</p>
 
             <div class="mt-4 space-y-2.5">
+                <a href="{{ route('admin.task-reviews.index') }}" class="qb-btn-teal w-full justify-between">
+                    <span class="inline-flex items-center gap-2">
+                        <x-icon name="check" class="h-4 w-4" />
+                        <span>Review Submitted Tasks</span>
+                    </span>
+                    <span class="rounded-full bg-slate-950/50 px-2 py-0.5 text-xs font-bold">{{ $metrics['tasks_pending_review'] }}</span>
+                </a>
                 <a href="{{ route('admin.quests.create') }}" class="qb-btn-primary w-full justify-start">
                     <x-icon name="plus" class="h-4 w-4" />
                     <span>Create New Challenge</span>

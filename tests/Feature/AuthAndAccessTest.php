@@ -64,6 +64,7 @@ class AuthAndAccessTest extends TestCase
 
         $adminRoutes = [
             '/admin',
+            '/admin/task-reviews',
             '/admin/users',
             '/admin/categories',
             '/admin/quests',
@@ -93,7 +94,8 @@ class AuthAndAccessTest extends TestCase
             'title' => 'Hijacked',
             'priority' => 'urgent',
         ])->assertForbidden();
-        $this->actingAs($intruder)->patch(route('tasks.complete', $task))->assertForbidden();
+        $this->actingAs($intruder)->post(route('tasks.submit-review', $task))->assertForbidden();
+        $this->actingAs($intruder)->patch(route('tasks.withdraw-review', $task))->assertForbidden();
         $this->actingAs($intruder)->patch(route('tasks.reopen', $task))->assertForbidden();
         $this->actingAs($intruder)->delete(route('tasks.destroy', $task))->assertForbidden();
 

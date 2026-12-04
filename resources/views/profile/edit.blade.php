@@ -104,8 +104,38 @@
             </div>
         </div>
 
-        <!-- Right: Progression Summary & XP Ledger -->
+        <!-- Right: Adventurer Path, Progression Summary & XP Ledger -->
         <div class="space-y-6 lg:col-span-5">
+            <div class="qb-card overflow-hidden">
+                <div class="relative h-28 w-full overflow-hidden bg-[#080d18]">
+                    <img src="{{ asset($user->persona_type?->imagePath() ?? 'images/onboarding/path-student.jpg') }}"
+                         alt="{{ $user->persona_type?->label() ?? 'Personalize your path' }}"
+                         class="h-full w-full object-cover opacity-70">
+                    <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#111827] via-[#111827]/45 to-transparent"></div>
+                    <div class="absolute bottom-3 left-5 right-5 flex items-center justify-between gap-2">
+                        <div>
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-teal-300">Adventurer Path</p>
+                            <h2 class="text-base font-bold text-white">
+                                {{ $user->personaSummary() ?? 'Not personalized yet' }}
+                            </h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-5 pt-3">
+                    <p class="text-xs leading-relaxed text-slate-400">
+                        @if ($user->persona_type)
+                            Your starter quests are tailored for the <span class="font-semibold text-slate-200">{{ $user->persona_type->label() }}</span> path. Switched courses, roles, or goals? Re-run the visual quest generator anytime.
+                        @else
+                            Tell QuestBoard whether you're a student, professional, or explorer to auto-generate a personalized starter project and tasks.
+                        @endif
+                    </p>
+                    <a href="{{ route('onboarding.show') }}" class="qb-btn-secondary mt-3.5 w-full py-2 text-xs">
+                        <x-icon name="sparkles" class="h-3.5 w-3.5 text-teal-300" />
+                        <span>{{ $user->persona_type ? 'Update Path & Generate New Quests' : 'Start Visual Quest Setup' }}</span>
+                    </a>
+                </div>
+            </div>
+
             <div class="qb-card p-6">
                 <h2 class="text-base font-bold text-white">Progression Overview</h2>
                 <div class="mt-4 grid grid-cols-2 gap-3">

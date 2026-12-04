@@ -58,6 +58,8 @@ class PagesRenderTest extends TestCase
 
         $adminUrls = [
             route('admin.dashboard'),
+            route('admin.task-reviews.index'),
+            route('admin.task-reviews.show', $task),
             route('admin.users.index'),
             route('admin.users.show', $alex),
             route('admin.categories.index'),

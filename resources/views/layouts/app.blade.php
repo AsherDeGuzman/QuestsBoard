@@ -18,8 +18,13 @@
         ['label' => 'Profile & Settings', 'route' => 'profile.edit', 'match' => 'profile.*', 'icon' => 'user'],
     ];
 
+    $pendingReviewsCount = $navUser->isAdmin()
+        ? \App\Models\Task::query()->where('status', \App\Enums\TaskStatus::PendingReview->value)->count()
+        : 0;
+
     $adminNavItems = [
         ['label' => 'Overview', 'route' => 'admin.dashboard', 'match' => 'admin.dashboard', 'icon' => 'dashboard'],
+        ['label' => 'Task Reviews', 'route' => 'admin.task-reviews.index', 'match' => 'admin.task-reviews.*', 'icon' => 'check', 'badge' => $pendingReviewsCount],
         ['label' => 'Users', 'route' => 'admin.users.index', 'match' => 'admin.users.*', 'icon' => 'users'],
         ['label' => 'Global Categories', 'route' => 'admin.categories.index', 'match' => 'admin.categories.*', 'icon' => 'folder'],
         ['label' => 'Quests', 'route' => 'admin.quests.index', 'match' => 'admin.quests.*', 'icon' => 'flag'],
@@ -103,7 +108,12 @@
                        class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors {{ $active ? 'bg-blue-600/20 text-blue-300 ring-1 ring-inset ring-blue-500/30' : 'text-slate-300 hover:bg-slate-800/70 hover:text-white' }}"
                        title="{{ $item['label'] }}">
                         <x-icon :name="$item['icon']" class="h-5 w-5 shrink-0 {{ $active ? 'text-blue-400' : 'text-slate-400' }}" />
-                        <span x-show="!sidebarCollapsed" class="truncate">{{ $item['label'] }}</span>
+                        <span x-show="!sidebarCollapsed" class="flex-1 truncate">{{ $item['label'] }}</span>
+                        @if (! empty($item['badge']))
+                            <span x-show="!sidebarCollapsed" class="rounded-full bg-amber-500/20 px-2 py-0.5 text-[11px] font-bold text-amber-300 ring-1 ring-inset ring-amber-500/40">
+                                {{ $item['badge'] > 99 ? '99+' : $item['badge'] }}
+                            </span>
+                        @endif
                     </a>
                 @endforeach
 

@@ -71,18 +71,21 @@
                                 </a>
                                 <span class="rounded border px-1.5 py-0.5 text-[11px] {{ $task->status->badgeClasses() }}">{{ $task->status->label() }}</span>
                                 <span class="rounded border px-1.5 py-0.5 text-[11px] {{ $task->priority->badgeClasses() }}">{{ $task->priority->label() }}</span>
-                                <span class="text-xs font-semibold text-teal-300">+{{ $task->xp_reward }} XP</span>
+                                @if ($task->xp_reward !== null)
+                                    <span class="text-xs font-semibold text-teal-300">+{{ $task->xp_reward }} XP</span>
+                                @else
+                                    <span class="text-xs font-semibold text-amber-300">XP on Review</span>
+                                @endif
                             </div>
                             @if ($task->due_at)
                                 <p class="mt-1 text-xs text-slate-400">Due {{ $task->due_at->copy()->setTimezone($tz)->format('M j, Y g:i A') }}</p>
                             @endif
                         </div>
                         <div class="flex items-center gap-2">
-                            @if (! $task->isCompleted() && ! $task->isArchived())
-                                <form method="POST" action="{{ route('tasks.complete', $task) }}">
-                                    @csrf @method('PATCH')
-                                    <button type="submit" class="qb-btn-teal px-3 py-1.5 text-xs">Complete</button>
-                                </form>
+                            @if ($task->canSubmitForReview())
+                                <a href="{{ route('tasks.show', $task) }}#submit-proof" class="qb-btn-teal px-3 py-1.5 text-xs">
+                                    {{ $task->isRejected() ? 'Resubmit Proof' : 'Submit Proof' }}
+                                </a>
                             @endif
                             <a href="{{ route('tasks.show', $task) }}" class="qb-btn-secondary px-2.5 py-1.5 text-xs">View</a>
                         </div>

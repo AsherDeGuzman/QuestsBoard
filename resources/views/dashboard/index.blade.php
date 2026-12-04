@@ -16,6 +16,20 @@
                         <x-icon name="crown" class="h-3.5 w-3.5" />
                         Level {{ $levelProgress['level'] }}
                     </span>
+                    @if ($user->personaSummary())
+                        <a href="{{ route('onboarding.show') }}"
+                           title="Update your path or generate more starter quests"
+                           class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition hover:brightness-110 {{ $user->persona_type->badgeClasses() }}">
+                            <x-icon name="sparkles" class="h-3 w-3" />
+                            <span>{{ $user->personaSummary() }}</span>
+                        </a>
+                    @else
+                        <a href="{{ route('onboarding.show') }}"
+                           class="inline-flex items-center gap-1.5 rounded-full border border-teal-500/40 bg-teal-500/10 px-3 py-1 text-xs font-semibold text-teal-200 transition hover:bg-teal-500/20">
+                            <x-icon name="sparkles" class="h-3 w-3" />
+                            <span>Personalize &amp; Generate Starter Quests →</span>
+                        </a>
+                    @endif
                     <span class="text-xs text-slate-400">Timezone: {{ $tz }}</span>
                 </div>
                 <h2 class="text-2xl font-bold tracking-tight text-white">Welcome back, {{ $user->name }}</h2>
@@ -77,7 +91,7 @@
             </div>
             <div class="mt-2 text-3xl font-bold text-white">{{ number_format($taskStats['completed']) }}</div>
             <p class="mt-1.5 text-xs text-slate-400">
-                {{ $taskStats['in_progress'] }} in progress · {{ $taskStats['pending'] }} pending
+                {{ $taskStats['pending_review'] }} awaiting review · {{ $taskStats['in_progress'] + $taskStats['pending'] }} open
             </p>
         </div>
 
@@ -110,11 +124,11 @@
         <!-- Left 7 cols: Quick Add + Focus Tasks + 7-Day XP Chart -->
         <div class="min-w-0 space-y-6 lg:col-span-7">
             <!-- Quick Add Task -->
-            <div class="qb-card p-5" x-data="{ priority: 'medium', xpMap: @js($priorityXpMap) }">
+            <div class="qb-card p-5">
                 <div class="mb-3 flex items-center justify-between">
                     <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-300">Quick-Add Task</h3>
-                    <span class="rounded-md border border-teal-500/30 bg-teal-500/10 px-2 py-0.5 text-xs font-semibold text-teal-300">
-                        Reward: +<span x-text="xpMap[priority] ?? 20"></span> XP
+                    <span class="rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-xs font-semibold text-amber-300">
+                        XP Decided on Admin Review
                     </span>
                 </div>
 
@@ -129,9 +143,9 @@
                         </button>
                     </div>
                     <div class="grid gap-2.5 sm:grid-cols-4">
-                        <select name="priority" x-model="priority" class="qb-input py-1.5 text-xs">
+                        <select name="priority" class="qb-input py-1.5 text-xs">
                             @foreach (\App\Enums\TaskPriority::cases() as $p)
-                                <option value="{{ $p->value }}">{{ $p->label() }} (+{{ $priorityXpMap[$p->value] ?? $p->defaultXp() }} XP)</option>
+                                <option value="{{ $p->value }}" @selected($p === \App\Enums\TaskPriority::Medium)>{{ $p->label() }} Priority</option>
                             @endforeach
                         </select>
                         <select name="category_id" class="qb-input py-1.5 text-xs">
@@ -156,7 +170,7 @@
                 <div class="mb-4 flex items-center justify-between">
                     <div>
                         <h3 class="text-base font-semibold text-white">Focus Tasks</h3>
-                        <p class="text-xs text-slate-400">Prioritized by due date and urgency</p>
+                        <p class="text-xs text-slate-400">Submit proof of completion for administrator verification &amp; XP</p>
                     </div>
                     <a href="{{ route('tasks.index') }}" class="text-xs font-medium text-blue-400 hover:text-blue-300">All tasks →</a>
                 </div>
@@ -180,7 +194,7 @@
                                         </span>
                                     </div>
                                     <div class="mt-1 flex flex-wrap items-center gap-3 text-xs text-slate-400">
-                                        <span class="font-medium text-teal-300">+{{ $task->xp_reward }} XP</span>
+                                        <span class="font-medium text-amber-300">XP on Admin Review</span>
                                         @if ($task->category)
                                             <span>{{ $task->category->name }}</span>
                                         @endif
@@ -196,14 +210,10 @@
                                 </div>
 
                                 <div class="flex shrink-0 items-center gap-2">
-                                    <form method="POST" action="{{ route('tasks.complete', $task) }}">
-                                        @csrf
-                                        @method('PATCH')
-                                        <button type="submit" class="qb-btn-teal px-3 py-1.5 text-xs">
-                                            <x-icon name="check" class="h-3.5 w-3.5" />
-                                            <span>Complete</span>
-                                        </button>
-                                    </form>
+                                    <a href="{{ route('tasks.show', $task) }}#submit-proof" class="qb-btn-teal px-3 py-1.5 text-xs">
+                                        <x-icon name="check" class="h-3.5 w-3.5" />
+                                        <span>{{ $task->isRejected() ? 'Resubmit Proof' : 'Submit Proof' }}</span>
+                                    </a>
                                 </div>
                             </div>
                         @endforeach

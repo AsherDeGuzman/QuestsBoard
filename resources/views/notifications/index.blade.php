@@ -37,12 +37,17 @@
                         </div>
                     </div>
 
-                    @if ($isUnread)
-                        <form method="POST" action="{{ route('notifications.read', $notification->id) }}">
-                            @csrf
-                            <button type="submit" class="qb-btn-secondary px-2.5 py-1.5 text-xs">Mark read</button>
-                        </form>
-                    @endif
+                    <div class="flex shrink-0 items-center gap-2">
+                        @if (! empty($data['action_url']))
+                            <a href="{{ $data['action_url'] }}" class="qb-btn-primary px-2.5 py-1.5 text-xs">View</a>
+                        @endif
+                        @if ($isUnread)
+                            <form method="POST" action="{{ route('notifications.read', $notification->id) }}">
+                                @csrf
+                                <button type="submit" class="qb-btn-secondary px-2.5 py-1.5 text-xs">Mark read</button>
+                            </form>
+                        @endif
+                    </div>
                 </div>
             @endforeach
         </div>

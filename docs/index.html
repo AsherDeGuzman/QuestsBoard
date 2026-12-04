@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QuestBoard — Gamified Productivity &amp; Task Progression (Live Demo)</title>
-    <meta name="description" content="Interactive GitHub Pages demo of QuestBoard: gamified task &amp; project management with an idempotent XP ledger, deterministic leveling, streaks, quests, achievements, and Pip companion.">
+    <title>QuestBoard — Gamified Productivity &amp; Admin-Verified XP Progression (Live Demo)</title>
+    <meta name="description" content="Interactive GitHub Pages demo of QuestBoard: personalized Student/Professional onboarding, task proof submission &amp; admin XP approval, idempotent XP ledger, quests, achievements, leaderboard, and Pip companion.">
     <link rel="icon" type="image/png" href="./favicon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,34 +29,42 @@
 
     <!-- Sticky Top Bar -->
     <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-[#0b1120]/90 backdrop-blur-xl">
-        <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+        <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:px-6 lg:px-8">
             <a href="#landing" class="flex items-center gap-2.5 shrink-0">
                 <img src="./assets/images/questboard-logo.png" alt="QuestBoard Logo"
                      class="h-9 w-9 rounded-xl object-cover ring-1 ring-blue-400/40 shadow-lg shadow-blue-500/20">
-                <div>
-                    <div class="flex items-center gap-1.5">
-                        <span class="text-base font-extrabold tracking-tight text-white">QuestBoard</span>
-                        <span class="rounded bg-teal-500/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-teal-300 border border-teal-500/30">Live Demo</span>
-                    </div>
+                <div class="flex items-center gap-1.5">
+                    <span class="text-base font-extrabold tracking-tight text-white">QuestBoard</span>
+                    <span class="rounded bg-teal-500/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-teal-300 border border-teal-500/30">Live Demo</span>
                 </div>
             </a>
 
             <!-- Desktop Navigation -->
-            <nav class="hidden items-center gap-1 xl:flex" aria-label="Primary Navigation">
-                <a href="#landing" data-nav-route="landing" class="qb-nav-link text-xs py-1.5 px-2.5">Home</a>
-                <a href="#dashboard" data-nav-route="dashboard" class="qb-nav-link text-xs py-1.5 px-2.5">Dashboard</a>
-                <a href="#tasks" data-nav-route="tasks" class="qb-nav-link text-xs py-1.5 px-2.5">Tasks</a>
-                <a href="#projects" data-nav-route="projects" class="qb-nav-link text-xs py-1.5 px-2.5">Projects</a>
-                <a href="#quests" data-nav-route="quests" class="qb-nav-link text-xs py-1.5 px-2.5">Quests</a>
-                <a href="#achievements" data-nav-route="achievements" class="qb-nav-link text-xs py-1.5 px-2.5">Achievements</a>
-                <a href="#leaderboard" data-nav-route="leaderboard" class="qb-nav-link text-xs py-1.5 px-2.5">Leaderboard</a>
-                <a href="#ledger" data-nav-route="ledger" class="qb-nav-link text-xs py-1.5 px-2.5">XP Ledger</a>
-                <a href="#showcase" data-nav-route="showcase" class="qb-nav-link text-xs py-1.5 px-2.5">Screenshots &amp; ERD</a>
+            <nav class="hidden items-center gap-0.5 xl:flex" aria-label="Primary Navigation">
+                <a href="#landing" data-nav-route="landing" class="qb-nav-link text-xs py-1.5 px-2">Home</a>
+                <a href="#onboarding" data-nav-route="onboarding" class="qb-nav-link text-xs py-1.5 px-2">Onboarding</a>
+                <a href="#dashboard" data-nav-route="dashboard" class="qb-nav-link text-xs py-1.5 px-2">Dashboard</a>
+                <a href="#tasks" data-nav-route="tasks" class="qb-nav-link text-xs py-1.5 px-2">Tasks</a>
+                <a href="#admin-reviews" data-nav-route="admin-reviews" class="qb-nav-link text-xs py-1.5 px-2 text-amber-200">
+                    <span>Admin Review</span>
+                    <span id="nav-review-badge" class="hidden rounded-full bg-amber-500/25 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">0</span>
+                </a>
+                <a href="#projects" data-nav-route="projects" class="qb-nav-link text-xs py-1.5 px-2">Projects</a>
+                <a href="#quests" data-nav-route="quests" class="qb-nav-link text-xs py-1.5 px-2">Quests</a>
+                <a href="#achievements" data-nav-route="achievements" class="qb-nav-link text-xs py-1.5 px-2">Achievements</a>
+                <a href="#leaderboard" data-nav-route="leaderboard" class="qb-nav-link text-xs py-1.5 px-2">Leaderboard</a>
+                <a href="#ledger" data-nav-route="ledger" class="qb-nav-link text-xs py-1.5 px-2">Ledger</a>
+                <a href="#showcase" data-nav-route="showcase" class="qb-nav-link text-xs py-1.5 px-2">Docs &amp; ERD</a>
             </nav>
 
-            <!-- Live HUD & Actions -->
-            <div class="flex items-center gap-2">
-                <div class="hidden items-center gap-1.5 rounded-full border border-slate-800 bg-slate-900/90 px-3 py-1 text-xs sm:flex">
+            <!-- Live HUD & Role Switcher -->
+            <div class="flex items-center gap-1.5">
+                <button type="button" id="qb-role-toggle" title="Switch active demo persona between User (Alex) and Admin (Elena)"
+                        class="hidden items-center gap-1.5 rounded-full border border-blue-500/35 bg-blue-500/10 px-2.5 py-1 text-[11px] font-semibold text-blue-200 hover:bg-blue-500/20 md:inline-flex">
+                    <span id="qb-role-label">👤 User: Alex</span>
+                </button>
+
+                <div class="hidden items-center gap-1.5 rounded-full border border-slate-800 bg-slate-900/90 px-2.5 py-1 text-[11px] sm:flex">
                     <span id="hud-level" class="font-bold text-amber-300">Lv. 3</span>
                     <span class="text-slate-600">·</span>
                     <span id="hud-xp" class="font-semibold text-blue-300">520 XP</span>
@@ -65,12 +73,12 @@
                 </div>
 
                 <button type="button" id="qb-reset-demo" title="Reset localStorage demo data"
-                        class="rounded-lg border border-slate-700/80 bg-slate-800/70 px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:bg-slate-700 hover:text-white">
-                    ↺ Reset
+                        class="rounded-lg border border-slate-700/80 bg-slate-800/70 px-2 py-1.5 text-xs font-medium text-slate-300 hover:bg-slate-700 hover:text-white">
+                    ↺
                 </button>
 
                 <button type="button" id="qb-mobile-menu-btn"
-                        class="inline-flex items-center justify-center rounded-lg border border-slate-700 bg-slate-800/80 p-2 text-slate-200 hover:bg-slate-700 xl:hidden"
+                        class="inline-flex items-center justify-center rounded-lg border border-slate-700 bg-slate-800/80 p-1.5 text-slate-200 hover:bg-slate-700 xl:hidden"
                         aria-label="Toggle Menu">
                     ☰
                 </button>
@@ -81,14 +89,16 @@
         <div id="qb-mobile-nav" class="hidden border-t border-slate-800 bg-[#0d1425] px-4 py-3 xl:hidden">
             <div class="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
                 <a href="#landing" data-nav-route="landing" class="qb-nav-link text-xs">Home</a>
+                <a href="#onboarding" data-nav-route="onboarding" class="qb-nav-link text-xs">Onboarding</a>
                 <a href="#dashboard" data-nav-route="dashboard" class="qb-nav-link text-xs">Dashboard</a>
                 <a href="#tasks" data-nav-route="tasks" class="qb-nav-link text-xs">Tasks</a>
+                <a href="#admin-reviews" data-nav-route="admin-reviews" class="qb-nav-link text-xs text-amber-200">Admin Review</a>
                 <a href="#projects" data-nav-route="projects" class="qb-nav-link text-xs">Projects</a>
                 <a href="#quests" data-nav-route="quests" class="qb-nav-link text-xs">Quests</a>
                 <a href="#achievements" data-nav-route="achievements" class="qb-nav-link text-xs">Achievements</a>
                 <a href="#leaderboard" data-nav-route="leaderboard" class="qb-nav-link text-xs">Leaderboard</a>
                 <a href="#ledger" data-nav-route="ledger" class="qb-nav-link text-xs">XP Ledger</a>
-                <a href="#showcase" data-nav-route="showcase" class="qb-nav-link text-xs">Screenshots &amp; ERD</a>
+                <a href="#showcase" data-nav-route="showcase" class="qb-nav-link text-xs">Docs &amp; ERD</a>
             </div>
         </div>
     </header>
@@ -103,10 +113,12 @@
         <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-6 text-xs text-slate-500 sm:flex-row sm:px-6 lg:px-8">
             <div class="flex items-center gap-2">
                 <img src="./assets/images/questboard-logo.png" alt="QuestBoard" class="h-5 w-5 rounded object-cover">
-                <span><strong class="text-slate-300">QuestBoard</strong> · Built with Laravel 13, MySQL/MariaDB, Blade, Tailwind CSS v4, Alpine.js &amp; Chart.js</span>
+                <span><strong class="text-slate-300">QuestBoard</strong> · Laravel 13, MySQL/MariaDB, Blade, Tailwind CSS v4, Alpine.js &amp; Chart.js</span>
             </div>
             <div class="flex items-center gap-4">
-                <a href="#showcase" class="hover:text-slate-300">Screenshots &amp; ERD</a>
+                <a href="#onboarding" class="hover:text-slate-300">Onboarding</a>
+                <a href="#admin-reviews" class="hover:text-amber-300">Admin Review</a>
+                <a href="#showcase" class="hover:text-slate-300">Docs &amp; ERD</a>
                 <a href="https://github.com/AsherDeGuzman/QuestsBoard" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:text-blue-300">GitHub Repository ↗</a>
             </div>
         </div>
@@ -180,7 +192,7 @@
             </div>
 
             <p data-pip-speech class="mt-3 rounded-xl border border-slate-800 bg-slate-900/80 p-3 text-xs leading-relaxed text-slate-200">
-                Welcome to QuestBoard! Complete any task to earn XP, progress quests, and watch your immutable ledger update.
+                Submit proof on any task, then switch to Admin Review to decide the XP reward and approve completion!
             </p>
 
             <div class="mt-3 grid grid-cols-3 gap-1.5 text-center">
@@ -199,10 +211,10 @@
             </div>
 
             <div class="mt-3 grid grid-cols-2 gap-1.5 text-xs">
-                <button type="button" data-pip-nav="#dashboard" class="qb-btn-primary py-1.5 text-xs">Dashboard</button>
+                <button type="button" data-pip-nav="#onboarding" class="qb-btn-primary py-1.5 text-xs">Onboarding</button>
                 <button type="button" data-pip-nav="#tasks" class="qb-btn-secondary py-1.5 text-xs">Task Board</button>
-                <button type="button" data-pip-nav="#quests" class="qb-btn-secondary py-1.5 text-xs">Active Quests</button>
-                <button type="button" data-pip-nav="#showcase" class="qb-btn-secondary py-1.5 text-xs">Screenshots</button>
+                <button type="button" data-pip-nav="#admin-reviews" class="qb-btn-secondary py-1.5 text-xs text-amber-300">Admin Review</button>
+                <button type="button" data-pip-nav="#showcase" class="qb-btn-secondary py-1.5 text-xs">Docs &amp; ERD</button>
             </div>
 
             <div class="mt-3 flex items-center justify-between gap-1 border-t border-slate-800 pt-2.5 text-[11px]">

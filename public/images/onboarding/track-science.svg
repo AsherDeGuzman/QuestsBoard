@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="70%">
+      <stop offset="0%" stop-color="#112b38"/>
+      <stop offset="65%" stop-color="#0c1626"/>
+      <stop offset="100%" stop-color="#080d18"/>
+    </radialGradient>
+    <linearGradient id="glassEmerald" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0.72"/>
+    </linearGradient>
+    <linearGradient id="glassCyan" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0.7"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="50%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="9" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="640" height="360" fill="url(#bg)"/>
+
+  <!-- Left waveform / vitals glass card -->
+  <g transform="translate(68 96)">
+    <rect width="198" height="146" rx="16" fill="url(#glassEmerald)" stroke="#34d399" stroke-opacity="0.45" stroke-width="1.5"/>
+    <path d="M18 82 H56 L70 46 L88 112 L106 60 L120 82 H178" stroke="#34d399" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="178" cy="82" r="5" fill="#6ee7b7"/>
+    <rect x="22" y="24" width="84" height="8" rx="4" fill="#a7f3d0" fill-opacity="0.6"/>
+    <rect x="22" y="122" width="152" height="8" rx="4" fill="#0f172a" fill-opacity="0.75"/>
+    <rect x="22" y="122" width="104" height="8" rx="4" fill="#10b981"/>
+  </g>
+
+  <!-- Right research/notes glass card -->
+  <g transform="translate(378 110)">
+    <rect width="194" height="142" rx="16" fill="url(#glassCyan)" stroke="#22d3ee" stroke-opacity="0.45" stroke-width="1.5"/>
+    <path d="M40 36 C78 36 78 106 116 106 M40 106 C78 106 78 36 116 36" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+    <path d="M96 36 C134 36 134 106 164 106 M96 106 C134 106 134 36 164 36" stroke="#2dd4bf" stroke-width="3" stroke-linecap="round"/>
+    <line x1="56" y1="52" x2="56" y2="90" stroke="#99f6e4" stroke-opacity="0.5" stroke-width="2"/>
+    <line x1="96" y1="52" x2="96" y2="90" stroke="#99f6e4" stroke-opacity="0.5" stroke-width="2"/>
+    <line x1="136" y1="52" x2="136" y2="90" stroke="#99f6e4" stroke-opacity="0.5" stroke-width="2"/>
+  </g>
+
+  <!-- Center golden orbital atom emblem -->
+  <g transform="translate(320 176)" filter="url(#glow)">
+    <circle r="56" fill="#0f172a" fill-opacity="0.88" stroke="url(#goldGrad)" stroke-width="2.5"/>
+    <ellipse rx="36" ry="14" stroke="#6ee7b7" stroke-width="2.5" transform="rotate(30)"/>
+    <ellipse rx="36" ry="14" stroke="#38bdf8" stroke-width="2.5" transform="rotate(-30)"/>
+    <ellipse rx="36" ry="14" stroke="#fde68a" stroke-width="2.5" transform="rotate(90)"/>
+    <circle r="8" fill="url(#goldGrad)"/>
+  </g>
+</svg>

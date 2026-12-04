@@ -1,11 +1,47 @@
 # QuestBoard
 
-> **Live Interactive Demo (GitHub Pages):** https://asherdeguzman.github.io/QuestsBoard/  
-> *(Client-side `localStorage` demo with tasks, Kanban board, idempotent XP ledger, quests, achievements, leaderboard, Pip companion, ERD, and screenshots — see Installation below to run the full Laravel 13 + MySQL/MariaDB backend.)*
+> **Live Interactive Preview (GitHub Pages):** https://asherdeguzman.github.io/QuestsBoard/  
+> *(Client-side `localStorage` preview with tasks, Kanban board, XP ledger, quests, achievements, leaderboard, Pip companion, ERD, and screenshots. For full authentication, role-based access control, the `/admin` console, MySQL/MariaDB persistence, and automated tests, run the Laravel backend locally using the setup steps below.)*
 
 A gamified productivity and task-management web application built with **Laravel 13**, **MySQL/MariaDB**, **Blade**, **Tailwind CSS v4**, **Alpine.js**, and **Chart.js**.
 
 QuestBoard pairs dependable task and project management with an audited, transaction-safe XP ledger, deterministic leveling, timezone-aware streaks, daily/weekly quests, achievements, leaderboards with privacy opt-out, and an administrator console with audit logging.
+
+---
+
+## Instructor & Evaluator Guide
+
+### Demo & Admin Accounts
+
+All accounts below are automatically created when running `php artisan migrate:fresh --seed`:
+
+| Role | Display Name | Username | Email | Password | Access & Notes |
+| --- | --- | --- | --- | --- | --- |
+| **Administrator** | Elena Vance | `admin_elena` | `admin@questboard.test` | `AdminPass123!` | Full access to the Admin Console at `/admin` |
+| **User (Primary Demo)** | Alex Rivera | `alex_rivera` | `alex@questboard.test` | `Password123!` | Pre-seeded with projects, active & completed tasks, 4-day streak, quests, and achievements |
+| **User** | Maya Lin | `maya_lin` | `maya@questboard.test` | `Password123!` | Active on leaderboard (`America/New_York`) |
+| **User** | Daniel Okafor | `dan_okafor` | `daniel@questboard.test` | `Password123!` | Active on leaderboard (`Europe/London`) |
+| **User (Opted Out)** | Sofia Patel | `sofia_patel` | `sofia@questboard.test` | `Password123!` | Opted out of public leaderboards (privacy demonstration) |
+
+> **Important Notes for Evaluation:**
+> - **Admin Access & Security:** Public registration (`/register`) always assigns the standard `user` role (`role`, `is_active`, and `total_xp` are excluded from mass assignment). Sign in with **`admin@questboard.test` / `AdminPass123!`** to evaluate `/admin`, or promote another user from `/admin/users`. Visiting `/admin` as a standard user returns `403 Forbidden`.
+> - **Password Reset Emails:** `.env.example` uses `MAIL_MAILER=log`, so password reset links requested at `/forgot-password` are written to `storage/logs/laravel.log` instead of requiring an external SMTP server.
+> - **Avatar Uploads:** Run `php artisan storage:link` during setup so uploaded user avatars display properly.
+> - **Automated Tests Without MySQL:** `php artisan test` runs immediately against an in-memory SQLite database (`phpunit.xml`), so tests can be verified even before configuring MySQL.
+> - **Documentation & Visuals in Repository:** Includes the normalized ER diagram (`docs/erd.png`) and 10 application screenshots (`docs/screenshots/`).
+
+### Suggested Walkthrough Checklist
+
+1. **Admin Console (`/admin`)** — Sign in as `admin@questboard.test` (`AdminPass123!`):
+   - **Dashboard (`/admin`)**: View platform analytics with 7/14/30-day switcher, Chart.js activity trends, and recent audit entries.
+   - **Users (`/admin/users`)**: Search/inspect users, update roles, deactivate/reactivate accounts (deactivated accounts are immediately blocked from logging in or accessing routes), and apply manual XP adjustments (requires a mandatory reason and records a ledger entry + audit log).
+   - **Global Categories (`/admin/categories`)**, **Quests (`/admin/quests`)** (Draft → Active → Expired/Archived), **Achievements (`/admin/achievements`)**, and **Platform Settings (`/admin/settings`)** (default priority XP: Low `10`, Medium `20`, High `35`, Urgent `50`, Max `200`).
+   - **Audit Logs (`/admin/audit-logs`)**: Inspect the immutable record of administrative actions.
+2. **Standard User Flow (`/dashboard`)** — Sign in as `alex@questboard.test` (`Password123!`):
+   - **Tasks (`/tasks`)**: Toggle between List and Kanban Board views, filter/search tasks, create a task, and mark it complete to observe live XP, streak, quest progress, and achievement updates.
+   - **Idempotent XP Verification**: Reopen a completed task and complete it again — the immutable XP ledger (`/profile`) guarantees no duplicate XP is awarded.
+   - **Leaderboard Privacy (`/leaderboard`)**: Compare Weekly vs. All-Time rankings; confirm `Sofia Patel` is hidden due to privacy opt-out and no user emails are exposed.
+   - **Profile & Notifications (`/profile`, `/notifications`)**: Review notifications, timezone settings, avatar upload, leaderboard opt-out toggle, and full XP transaction history.
 
 ---
 
@@ -87,21 +123,7 @@ QuestBoard pairs dependable task and project management with an audited, transac
    ```bash
    php artisan serve
    ```
-   Visit `http://127.0.0.1:8000`.
-
----
-
-## Local Demo Accounts
-
-All demo accounts are seeded by `DatabaseSeeder` for local development only:
-
-| Role | Display Name | Email | Password | Notes |
-| --- | --- | --- | --- | --- |
-| **Administrator** | Elena Vance | `admin@questboard.test` | `AdminPass123!` | Access to `/admin` console |
-| **User (Primary Demo)** | Alex Rivera | `alex@questboard.test` | `Password123!` | Pre-seeded projects, tasks, streak, quests, achievements |
-| **User** | Maya Lin | `maya@questboard.test` | `Password123!` | Active on leaderboard (`America/New_York`) |
-| **User** | Daniel Okafor | `daniel@questboard.test` | `Password123!` | Active on leaderboard (`Europe/London`) |
-| **User (Opted Out)** | Sofia Patel | `sofia@questboard.test` | `Password123!` | Opted out of public leaderboards |
+   Visit `http://127.0.0.1:8000` and sign in using the [Demo & Admin Accounts](#demo--admin-accounts) listed above (Admin: `admin@questboard.test` / `AdminPass123!`).
 
 ---
 

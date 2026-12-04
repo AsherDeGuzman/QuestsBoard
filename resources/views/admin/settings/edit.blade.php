@@ -1,9 +1,9 @@
 <x-app-layout title="Admin · Platform Settings">
     <div class="mx-auto max-w-2xl">
         <div class="qb-card p-6">
-            <h2 class="text-lg font-bold text-white">Task XP Reward Configuration</h2>
+            <h2 class="text-lg font-bold text-white">Admin Task XP Guidelines &amp; Cap</h2>
             <p class="mt-1 text-sm text-slate-400">
-                Control server-calculated XP rewards per task priority. Changes apply to newly created or updated open tasks and are logged in the audit trail.
+                Configure suggested XP reference presets per priority and the maximum XP cap admins can award when reviewing submitted task proof. Changes are logged in the audit trail.
             </p>
 
             <form method="POST" action="{{ route('admin.settings.update') }}" class="mt-6 space-y-4">

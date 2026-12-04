@@ -34,9 +34,9 @@
         $pipTips = [
             $primaryMessage,
             'Drag me anywhere on screen! Double-click me anytime for a celebratory sparkle boost.',
-            'High and Urgent tasks award more XP—and advance High-Priority weekly quests faster!',
-            'Try Board View on the Tasks page to visually track Pending, In Progress, and Completed quests.',
-            'Every XP reward is recorded once in your immutable ledger—even if you reopen a task later.',
+            'Attach a screenshot or file as proof when you finish a task—an admin will review it and award your XP!',
+            'Try Board View on the Tasks page to track Pending, In Progress, Pending Review, and Completed quests.',
+            'Every admin-approved XP reward is recorded once in your immutable ledger.',
             'You can adjust your timezone or leaderboard privacy anytime in Profile & Settings.',
         ];
 
@@ -76,7 +76,7 @@
 
         <!-- Floating Quick Speech Toast -->
         <div data-pip-toast
-             class="pointer-events-none absolute -top-14 left-1/2 w-56 -translate-x-1/2 translate-y-1 rounded-xl border border-teal-400/40 bg-[#0d1526]/95 px-3 py-2 text-center text-[11px] font-medium leading-snug text-teal-100 opacity-0 shadow-xl shadow-slate-950/70 backdrop-blur-md transition-all duration-200">
+             class="pointer-events-none absolute -top-16 right-0 w-56 translate-y-1 rounded-xl border border-teal-400/40 bg-[#0d1526]/95 px-3 py-2 text-center text-[11px] font-medium leading-snug text-teal-100 opacity-0 shadow-xl shadow-slate-950/70 backdrop-blur-md transition-all duration-200">
             <span data-pip-toast-text></span>
         </div>
 

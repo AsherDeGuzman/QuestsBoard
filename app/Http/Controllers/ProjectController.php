@@ -65,7 +65,8 @@ class ProjectController extends Controller
 
         $tasks = $project->tasks()
             ->with('category')
-            ->orderByRaw("CASE status WHEN 'in_progress' THEN 1 WHEN 'pending' THEN 2 WHEN 'completed' THEN 3 ELSE 4 END")
+            ->withCount('proofs')
+            ->orderByRaw("CASE status WHEN 'rejected' THEN 1 WHEN 'in_progress' THEN 2 WHEN 'pending' THEN 3 WHEN 'pending_review' THEN 4 WHEN 'completed' THEN 5 ELSE 6 END")
             ->orderBy('due_at')
             ->paginate(10);
 

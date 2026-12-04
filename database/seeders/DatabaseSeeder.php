@@ -11,10 +11,12 @@ use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
 use App\Enums\UserRole;
 use App\Models\AchievementDefinition;
+use App\Models\AuditLog;
 use App\Models\Category;
 use App\Models\Project;
 use App\Models\QuestDefinition;
 use App\Models\Task;
+use App\Models\TaskProof;
 use App\Models\User;
 use App\Services\AchievementService;
 use App\Services\AuditLogService;
@@ -22,6 +24,7 @@ use App\Services\PlatformSettingService;
 use App\Services\TaskCompletionService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
 class DatabaseSeeder extends Seeder
 {
@@ -321,7 +324,7 @@ class DatabaseSeeder extends Seeder
                 $completedAt = now()->setTimezone($alex->timezone)->subDays($spec['daysAgo'])->setTime(14, 0)->utc();
                 $task = new Task([
                     'title' => $spec['title'],
-                    'description' => 'Seeded task demonstrating real server-side XP ledger, streak, and quest progression.',
+                    'description' => 'Seeded task demonstrating admin-verified completion, proof review, XP ledger, streak, and quest progression.',
                     'priority' => $spec['priority'],
                     'status' => TaskStatus::Pending,
                     'category_id' => $spec['cat']->id,
@@ -330,14 +333,55 @@ class DatabaseSeeder extends Seeder
                     'estimated_minutes' => 45,
                 ]);
                 $task->user_id = $alex->id;
-                $task->xp_reward = $settingService->taskXpForPriority($spec['priority']);
+                $task->xp_reward = null;
+                $task->submission_note = 'Completed all milestones and attached proof for review.';
+                $task->submitted_at = $completedAt->copy()->subMinutes(20);
                 $task->save();
 
-                $completionService->complete($alex, $task, $completedAt);
+                $completionService->approve(
+                    admin: $admin,
+                    task: $task,
+                    xpReward: $settingService->taskXpForPriority($spec['priority']),
+                    reviewNotes: 'Proof verified and approved.',
+                    approvedAt: $completedAt,
+                    ipAddress: '127.0.0.1',
+                    requirePendingReview: false,
+                    sendNotifications: false,
+                );
             }
 
             // Evaluate project achievement for Alex
             $achievementService->evaluate($alex);
+
+            // Seed a task currently awaiting admin review (with an actual proof file!) so Admin Task Reviews has live data
+            $pendingReviewTask = new Task([
+                'title' => 'Submit normalized database schema proof',
+                'description' => 'Export schema diagram and verification notes for admin XP review.',
+                'priority' => TaskPriority::High,
+                'status' => TaskStatus::PendingReview,
+                'category_id' => $globalCategories['Engineering & Code']->id,
+                'project_id' => $project1->id,
+                'due_at' => now()->addDays(1)->setTime(18, 0),
+                'estimated_minutes' => 50,
+            ]);
+            $pendingReviewTask->user_id = $alex->id;
+            $pendingReviewTask->xp_reward = null;
+            $pendingReviewTask->submission_note = 'Attached completion summary and verification checklist for admin review.';
+            $pendingReviewTask->submitted_at = now()->subHours(2)->utc();
+            $pendingReviewTask->save();
+
+            $sampleProofPath = "task-proofs/{$pendingReviewTask->id}/verification-summary.txt";
+            $sampleContent = "QuestBoard Task Completion Proof\nTask: {$pendingReviewTask->title}\nSubmitted by: {$alex->name}\nAll migrations, indexes, and test assertions verified.\n";
+            Storage::disk('local')->put($sampleProofPath, $sampleContent);
+
+            TaskProof::query()->create([
+                'task_id' => $pendingReviewTask->id,
+                'user_id' => $alex->id,
+                'file_path' => $sampleProofPath,
+                'original_name' => 'verification-summary.txt',
+                'mime_type' => 'text/plain',
+                'file_size' => strlen($sampleContent),
+            ]);
 
             // Active pending / in_progress tasks for Alex to interact with immediately
             $activeSpecs = [
@@ -351,7 +395,7 @@ class DatabaseSeeder extends Seeder
             foreach ($activeSpecs as $spec) {
                 $task = new Task([
                     'title' => $spec['title'],
-                    'description' => 'Active task ready for status updates and completion.',
+                    'description' => 'Active task ready for work and proof submission.',
                     'priority' => $spec['priority'],
                     'status' => $spec['status'],
                     'category_id' => $spec['cat']->id,
@@ -360,7 +404,7 @@ class DatabaseSeeder extends Seeder
                     'estimated_minutes' => 40,
                 ]);
                 $task->user_id = $alex->id;
-                $task->xp_reward = $settingService->taskXpForPriority($spec['priority']);
+                $task->xp_reward = null;
                 $task->save();
             }
         }
@@ -402,15 +446,26 @@ class DatabaseSeeder extends Seeder
                     'estimated_minutes' => 30,
                 ]);
                 $t->user_id = $u->id;
-                $t->xp_reward = $settingService->taskXpForPriority($item['priority']);
+                $t->xp_reward = null;
+                $t->submission_note = 'Work completed and verified.';
+                $t->submitted_at = $completedAt->copy()->subMinutes(15);
                 $t->save();
 
-                $completionService->complete($u, $t, $completedAt);
+                $completionService->approve(
+                    admin: $admin,
+                    task: $t,
+                    xpReward: $settingService->taskXpForPriority($item['priority']),
+                    reviewNotes: 'Approved by admin.',
+                    approvedAt: $completedAt,
+                    ipAddress: '127.0.0.1',
+                    requirePendingReview: false,
+                    sendNotifications: false,
+                );
             }
         }
 
         // 8. Seed initial Audit Logs for Admin Dashboard
-        if (\App\Models\AuditLog::query()->count() === 0) {
+        if (AuditLog::query()->count() === 0) {
             $auditLogService->log(
                 actor: $admin,
                 action: 'settings.initialized',

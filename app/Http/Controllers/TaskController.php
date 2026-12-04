@@ -4,22 +4,22 @@ namespace App\Http\Controllers;
 
 use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
+use App\Http\Requests\SubmitTaskProofRequest;
 use App\Http\Requests\TaskRequest;
 use App\Models\Category;
 use App\Models\Project;
 use App\Models\Task;
-use App\Services\PlatformSettingService;
 use App\Services\StreakService;
 use App\Services\TaskCompletionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class TaskController extends Controller
 {
     public function __construct(
-        private readonly PlatformSettingService $settingService,
         private readonly TaskCompletionService $completionService,
         private readonly StreakService $streakService,
     ) {}
@@ -32,7 +32,8 @@ class TaskController extends Controller
 
         $query = Task::query()
             ->where('user_id', $user->id)
-            ->with(['category', 'project']);
+            ->with(['category', 'project'])
+            ->withCount('proofs');
 
         if ($search = trim((string) $request->query('q', ''))) {
             $query->where(function ($q) use ($search) {
@@ -68,7 +69,7 @@ class TaskController extends Controller
             match ($due) {
                 'overdue' => $query->whereNotNull('due_at')
                     ->where('due_at', '<', now()->utc())
-                    ->whereIn('status', [TaskStatus::Pending->value, TaskStatus::InProgress->value]),
+                    ->whereIn('status', [TaskStatus::Pending->value, TaskStatus::InProgress->value, TaskStatus::Rejected->value]),
                 'today' => $query->whereBetween('due_at', [
                     $nowLocal->copy()->startOfDay()->utc(),
                     $nowLocal->copy()->endOfDay()->utc(),
@@ -81,7 +82,7 @@ class TaskController extends Controller
             };
         }
 
-        $query->orderByRaw("CASE status WHEN 'in_progress' THEN 1 WHEN 'pending' THEN 2 WHEN 'completed' THEN 3 ELSE 4 END")
+        $query->orderByRaw("CASE status WHEN 'rejected' THEN 1 WHEN 'in_progress' THEN 2 WHEN 'pending' THEN 3 WHEN 'pending_review' THEN 4 WHEN 'completed' THEN 5 ELSE 6 END")
             ->orderByRaw("CASE priority WHEN 'urgent' THEN 1 WHEN 'high' THEN 2 WHEN 'medium' THEN 3 ELSE 4 END")
             ->orderByRaw('CASE WHEN due_at IS NULL THEN 1 ELSE 0 END')
             ->orderBy('due_at')
@@ -96,6 +97,8 @@ class TaskController extends Controller
             $boardColumns = [
                 TaskStatus::Pending->value => $tasks->where('status', TaskStatus::Pending),
                 TaskStatus::InProgress->value => $tasks->where('status', TaskStatus::InProgress),
+                TaskStatus::PendingReview->value => $tasks->where('status', TaskStatus::PendingReview),
+                TaskStatus::Rejected->value => $tasks->where('status', TaskStatus::Rejected),
                 TaskStatus::Completed->value => $tasks->where('status', TaskStatus::Completed),
                 TaskStatus::Archived->value => $tasks->where('status', TaskStatus::Archived),
             ];
@@ -103,7 +106,6 @@ class TaskController extends Controller
 
         $categories = Category::query()->visibleTo($user)->orderBy('name')->get();
         $projects = Project::query()->where('user_id', $user->id)->orderBy('name')->get();
-        $priorityXpMap = $this->settingService->priorityXpMap();
 
         return view('tasks.index', compact(
             'tasks',
@@ -111,7 +113,6 @@ class TaskController extends Controller
             'viewMode',
             'categories',
             'projects',
-            'priorityXpMap',
         ));
     }
 
@@ -120,9 +121,8 @@ class TaskController extends Controller
         $user = $request->user();
         $categories = Category::query()->visibleTo($user)->orderBy('name')->get();
         $projects = Project::query()->where('user_id', $user->id)->orderBy('name')->get();
-        $priorityXpMap = $this->settingService->priorityXpMap();
 
-        return view('tasks.create', compact('categories', 'projects', 'priorityXpMap'));
+        return view('tasks.create', compact('categories', 'projects'));
     }
 
     public function store(TaskRequest $request): RedirectResponse
@@ -147,22 +147,22 @@ class TaskController extends Controller
             'estimated_minutes' => $data['estimated_minutes'] ?? null,
         ]);
 
-        // Server-enforced ownership and priority-derived XP reward.
+        // Server-enforced ownership; XP reward is strictly assigned by an administrator during review.
         $task->user_id = $user->id;
-        $task->xp_reward = $this->settingService->taskXpForPriority($priority);
+        $task->xp_reward = null;
         $task->save();
 
         if ($request->boolean('from_dashboard')) {
-            return redirect()->route('dashboard')->with('status', "Task \"{$task->title}\" created (+{$task->xp_reward} XP upon completion).");
+            return redirect()->route('dashboard')->with('status', "Task \"{$task->title}\" created. Upload proof when done so an admin can verify completion and award XP.");
         }
 
-        return redirect()->route('tasks.show', $task)->with('status', "Task \"{$task->title}\" created.");
+        return redirect()->route('tasks.show', $task)->with('status', "Task \"{$task->title}\" created. Submit proof when finished for admin review.");
     }
 
     public function show(Request $request, Task $task): View
     {
         $this->authorize('view', $task);
-        $task->load(['category', 'project']);
+        $task->load(['category', 'project', 'proofs', 'reviewer']);
 
         $xpEntry = $request->user()
             ->xpTransactions()
@@ -179,9 +179,8 @@ class TaskController extends Controller
         $user = $request->user();
         $categories = Category::query()->visibleTo($user)->orderBy('name')->get();
         $projects = Project::query()->where('user_id', $user->id)->orderBy('name')->get();
-        $priorityXpMap = $this->settingService->priorityXpMap();
 
-        return view('tasks.edit', compact('task', 'categories', 'projects', 'priorityXpMap'));
+        return view('tasks.edit', compact('task', 'categories', 'projects'));
     }
 
     public function update(TaskRequest $request, Task $task): RedirectResponse
@@ -202,12 +201,9 @@ class TaskController extends Controller
             'estimated_minutes' => $data['estimated_minutes'] ?? null,
         ]);
 
-        // Only recalculate XP reward if the task has not already been awarded XP.
-        if (! $task->isCompleted()) {
-            $task->xp_reward = $this->settingService->taskXpForPriority($priority);
-            if (! empty($data['status'])) {
-                $task->status = TaskStatus::from($data['status']);
-            }
+        // Users cannot change status of tasks awaiting review or already approved by an admin.
+        if (! $task->isCompleted() && ! $task->isPendingReview() && ! empty($data['status'])) {
+            $task->status = TaskStatus::from($data['status']);
         }
 
         $task->save();
@@ -219,43 +215,45 @@ class TaskController extends Controller
     {
         $this->authorize('delete', $task);
         $title = $task->title;
+
+        foreach ($task->proofs as $proof) {
+            Storage::disk('local')->delete($proof->file_path);
+        }
+
         $task->delete();
 
         return redirect()->route('tasks.index')->with('status', "Task \"{$title}\" deleted. Historical XP records remain intact.");
     }
 
-    public function complete(Request $request, Task $task): RedirectResponse
+    public function submitForReview(SubmitTaskProofRequest $request, Task $task): RedirectResponse
     {
         $this->authorize('update', $task);
 
-        $summary = $this->completionService->complete($request->user(), $task);
-
-        if ($summary['already_completed']) {
-            return back()->with('status', 'This task was already completed. No duplicate XP awarded.');
+        $uploadedFiles = $request->file('proofs', []);
+        if (! is_array($uploadedFiles)) {
+            $uploadedFiles = $uploadedFiles ? [$uploadedFiles] : [];
         }
 
-        $parts = [];
-        if ($summary['xp_awarded'] > 0) {
-            $parts[] = "Task completed! Earned +{$summary['xp_awarded']} XP.";
-        } else {
-            $parts[] = 'Task marked completed again (XP was already awarded on first completion).';
-        }
+        $this->completionService->submitForReview(
+            user: $request->user(),
+            task: $task,
+            uploadedFiles: $uploadedFiles,
+            submissionNote: $request->validated('submission_note'),
+        );
 
-        if ($summary['leveled_up']) {
-            $parts[] = "Level Up! You reached Level {$summary['level_after']}!";
-        }
+        return redirect()
+            ->route('tasks.show', $task)
+            ->with('status', 'Proof submitted! Your task is now Pending Review — an administrator will verify completion and assign your XP.');
+    }
 
-        if (! empty($summary['completed_quests'])) {
-            $questNames = implode(', ', array_map(fn ($q) => $q['quest']->title, $summary['completed_quests']));
-            $parts[] = "Quest completed: {$questNames}.";
-        }
+    public function withdrawReview(Request $request, Task $task): RedirectResponse
+    {
+        $this->authorize('update', $task);
+        $this->completionService->withdrawSubmission($request->user(), $task);
 
-        if (! empty($summary['unlocked_achievements'])) {
-            $achNames = implode(', ', array_map(fn ($a) => $a->name, $summary['unlocked_achievements']));
-            $parts[] = "Achievement unlocked: {$achNames}!";
-        }
-
-        return back()->with('status', implode(' ', $parts));
+        return redirect()
+            ->route('tasks.show', $task)
+            ->with('status', 'Submission withdrawn. You can update your proof files and resubmit when ready.');
     }
 
     public function reopen(Request $request, Task $task): RedirectResponse
@@ -263,7 +261,7 @@ class TaskController extends Controller
         $this->authorize('update', $task);
         $this->completionService->reopen($request->user(), $task);
 
-        return back()->with('status', 'Task reopened. Note: completing it again will not award duplicate XP.');
+        return back()->with('status', 'Task moved back to Pending.');
     }
 
     public function archive(Request $request, Task $task): RedirectResponse
@@ -278,7 +276,7 @@ class TaskController extends Controller
     {
         $this->authorize('update', $task);
 
-        if ($task->status === TaskStatus::Pending) {
+        if (in_array($task->status, [TaskStatus::Pending, TaskStatus::Rejected], true)) {
             $task->status = TaskStatus::InProgress;
             $task->save();
         }

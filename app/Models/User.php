@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\PersonaType;
 use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -29,6 +30,13 @@ class User extends Authenticatable
         'email',
         'password',
         'timezone',
+        'persona_type',
+        'persona_field',
+        'persona_title',
+        'persona_stage',
+        'onboarding_goals',
+        'onboarding_pace',
+        'onboarding_completed_at',
         'avatar_path',
         'leaderboard_opt_out',
     ];
@@ -50,10 +58,31 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'role' => UserRole::class,
+            'persona_type' => PersonaType::class,
+            'onboarding_goals' => 'array',
+            'onboarding_completed_at' => 'datetime',
             'is_active' => 'boolean',
             'leaderboard_opt_out' => 'boolean',
             'total_xp' => 'integer',
         ];
+    }
+
+    public function hasCompletedOnboarding(): bool
+    {
+        return $this->onboarding_completed_at !== null;
+    }
+
+    public function personaSummary(): ?string
+    {
+        if (! $this->persona_type) {
+            return null;
+        }
+
+        if ($this->persona_title) {
+            return $this->persona_type->label().' · '.$this->persona_title;
+        }
+
+        return $this->persona_type->label();
     }
 
     public function isAdmin(): bool
