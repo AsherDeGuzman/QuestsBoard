@@ -76,6 +76,22 @@ All accounts below are automatically created when running `php artisan migrate:f
 
 ---
 
+## Cloud Deployment (Full Laravel PHP Backend)
+
+GitHub Pages only serves static HTML/CSS/JS files and cannot run PHP or a database. To deploy the **actual Laravel 13 application** (authentication, Admin XP review, proof uploads, onboarding task generator, and persistent database) for free:
+
+### Option A: One-Click Deploy on Render (Free Tier — Docker + PostgreSQL)
+This repository includes a production multi-stage [Dockerfile](Dockerfile) and [render.yaml](render.yaml) Blueprint that automatically provisions both the PHP 8.4 + Apache web service and a free managed PostgreSQL database, runs migrations, and seeds the instructor/demo accounts on first boot.
+
+1. Click **[Deploy to Render](https://render.com/deploy?repo=https://github.com/AsherDeGuzman/QuestsBoard)** (or go to [dashboard.render.com](https://dashboard.render.com) → **New +** → **Blueprint** → select `AsherDeGuzman/QuestsBoard`).
+2. Click **Apply** and wait ~3 minutes for the Docker build and initial seed to finish.
+3. Open your live `.onrender.com` URL and sign in with `admin@questboard.test` / `AdminPass123!` or `alex@questboard.test` / `Password123!`.
+
+### Option B: Railway / Any Docker Host
+This repository also includes [railway.json](railway.json). Connect `AsherDeGuzman/QuestsBoard` in Railway, attach a MySQL or PostgreSQL service (`DATABASE_URL` / `MYSQL_URL` is auto-detected by `docker/entrypoint.sh`), and deploy.
+
+---
+
 ## Installation & Setup
 
 1. **Clone the repository and install dependencies**

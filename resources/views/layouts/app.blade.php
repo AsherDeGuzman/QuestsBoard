@@ -42,7 +42,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}?v=2">
     <title>{{ $title }} — QuestBoard</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -61,8 +61,8 @@
             <!-- Brand Header -->
             <div class="flex h-16 items-center justify-between border-b border-slate-800/80 px-4">
                 <a href="{{ $isAdminArea ? route('admin.dashboard') : route('dashboard') }}" class="flex items-center gap-2.5 overflow-hidden">
-                    <img src="{{ asset('images/questboard-logo.png') }}" alt="QuestBoard Logo"
-                         class="h-9 w-9 shrink-0 rounded-xl object-cover ring-1 ring-blue-400/35 shadow-md shadow-blue-500/20">
+                    <img src="{{ asset('images/questboard-logo.png') }}?v=2" alt="QuestBoard Logo"
+                         class="h-9 w-9 shrink-0 rounded-xl object-cover ring-1 ring-amber-400/35 shadow-md shadow-blue-500/20">
                     <div x-show="!sidebarCollapsed" class="truncate">
                         <div class="text-base font-bold tracking-tight text-white">QuestBoard</div>
                         @if ($isAdminArea)

@@ -14,8 +14,8 @@
 
         <!-- Brand Header -->
         <a href="{{ route('landing') }}" class="relative mb-6 flex items-center gap-3">
-            <img src="{{ asset('images/questboard-logo.png') }}" alt="QuestBoard Logo"
-                 class="h-11 w-11 rounded-xl object-cover ring-1 ring-blue-400/40 shadow-lg shadow-blue-500/25">
+            <img src="{{ asset('images/questboard-logo.png') }}?v=2" alt="QuestBoard Logo"
+                 class="h-11 w-11 rounded-xl object-cover ring-1 ring-amber-400/35 shadow-lg shadow-blue-500/25">
             <span class="text-xl font-bold tracking-tight text-white">QuestBoard</span>
         </a>
 
